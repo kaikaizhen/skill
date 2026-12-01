@@ -219,23 +219,23 @@ analyses, plans, SQL, screenshots and review notes becomes unusable within weeks
 ```
 <workspace>/issue/<RepoName>/<Ticket>/      <- create this before the first file
     <Ticket>.md                             the analysis
-    <Ticket>執行計畫.md  <Ticket>測試教學.md  ... anything else for this ticket
+    <Ticket>執行計畫.md  ... anything else for this ticket
     temp/                                   scratch notes
 ```
 
 - `<Ticket>` is the id exactly as the tracking system writes it (`1042`, `T1001`) -
   no prefix invented, no description appended to the folder name.
-- **No ticket id yet?** Ask for one. If the user says there is none, use a short
-  kebab-case topic folder (`profile-status-fn/`) and say in the reply that it should
-  be renamed once a ticket exists.
-- Material that outlives any single ticket - a schema reference, a field table, a
-  shared function's notes - goes in `<RepoName>/_reference/`, not in a ticket folder
-  and not loose at the top.
-- Never reorganise or move a user's existing files unless they ask.
+- **No ticket id yet?** Ask. If there is none, use a short kebab-case topic folder
+  (`profile-status-fn/`) and say in the reply to rename it once a ticket exists.
+- Material that outlives one ticket (schema reference, field table, a shared function's
+  notes) goes in `<RepoName>/_reference/`, not in a ticket folder or loose at the top.
+- Never reorganise a user's existing files unless asked (an older plan with extra
+  sections stays; new plans use the fixed seven).
 
 | Output | Location (inside `<workspace>/issue/<RepoName>/<Ticket>/`) | Committed? |
 |---|---|---|
 | Issue analysis | `<Ticket>.md` | Never (outside repository and skill) |
+| Execution plan | `<Ticket>執行計畫.md` - fixed seven sections (`templates/execution-plan.md`): 1 架構 · 2 驗收原則 · 3 執行矩陣 · 4 待確認矩陣 · 5 測試矩陣 · 6 完成矩陣 · 7 上線順序 (1 and 7 Mermaid); updated in place as work proceeds | Never |
 | Acceptance test cases | `<Ticket>驗收標準.md` - only after the user confirms the feature works | Never |
 | Code review (Mode R) | `<branch-or-MR>-review.md` | Never |
 | Table review | `<table>-資料表Review.md` | Never |

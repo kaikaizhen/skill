@@ -93,7 +93,7 @@ evidence label or an approval line. Detail and per-task table shapes:
 
 - **Conclusion first** - line one answers the question, then cause -> concrete fix -> next step. Size follows the question: 1-3 sentences for a simple one; a review shows its 3-5 most important items. Never widen it into a research report.
 - **Direct and concrete** - state results plainly (no filler, no aside in parentheses, no open-ended 等等); name the API, method or `path:line`, never "improve the validation".
-- **Tables first, not tables always** - status (✅ ❌ ❓), review findings (嚴重度 🔴 🟡 🟢 · 驗證 ✅ ❓ · 新舊 - three axes never merged), plans (| 需求 | 目標 | 修改位置 | 修改方式 | 可安全執行 |, rows not reasoning), test plans and troubleshooting use `thinking/explanation-standard.md` §4's shapes; a short answer stays prose. Anything unconfirmed tells the user exactly what to run or open.
+- **Tables first, not tables always** - status (✅ ❌ ❓), review findings (嚴重度 🔴 🟡 🟢 · 驗證 ✅ ❓ · 新舊 - three axes never merged), plans (| 需求 | 目標 | 修改位置 | 修改方式 | 寫時避開 | 可安全執行 |, rows not reasoning; 寫時避開 = review points to honour while writing), test plans and troubleshooting use `thinking/explanation-standard.md` §4's shapes; a short answer stays prose. Anything unconfirmed tells the user exactly what to run or open.
 - **Every item stands alone** - no "see C-02 / finding #3 / Gate 5 row"; each row states its own problem, cause and fix.
 - **Reply is the digest, the file is the record** - templates and gate blocks go to the local issue / review file; the reply carries what the user must understand and decide, the file path, and any required `AWAITING ...` line.
 - **No chasing** - one short gloss per project-specific term on first use, every action names its actor, a value its provenance.

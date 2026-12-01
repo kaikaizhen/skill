@@ -15,7 +15,7 @@ dimensions through `../code-review.md`.
 
 | Moment | What happens | Where |
 |---|---|---|
-| During analysis (steps 13-17) | dimensions 1, 2 and 4 are **inputs to the solution** - the call chain is traced, the compatibility question is asked, the cross-layer rule is compared, before a line is written | `../workflow.md` §13.6 |
+| During analysis (steps 13-17) | dimensions 1, 2 and 4 are **inputs to the solution** - the call chain is traced, the compatibility question is asked, the cross-layer rule is compared, before a line is written; every plan row's `寫時避開` cell turns the review categories it touches into instructions | `../workflow.md` §13.6 |
 | While implementing (step 20) | dimensions 3, 5, 6, 7 shape the diff as it is typed - boundaries, validation order, naming, tests | `../development-convention.md` §2.5 |
 | After implementing (step 21.6) | **Gate 6** - one pass over the real diff confirming each dimension, before Approval Gate #2 | §8 below |
 
@@ -193,7 +193,7 @@ the untested dimensions above are clear (HARD RULE 10, HARD RULE 11).
 ## 8. GATE 6 - Self-Review (Mode A, after the diff, before Approval Gate #2)
 
 Trigger: any Mode A implementation, every time. It runs **after** Gate 5 run 2 and
-reviews the real diff, not the plan. Length is proportional - a one-line fix is
+reviews the real diff, not the plan, and confirms each plan row's `寫時避開` cell was honoured. Length is proportional - a one-line fix is
 eight short lines; it is never skipped, and never becomes a repository scan.
 
 ```

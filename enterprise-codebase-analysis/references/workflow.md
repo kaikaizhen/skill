@@ -157,6 +157,10 @@ Understand the existing design before deciding a new one is needed. At the tier 
 
 ## 14-17. Solution, Pseudocode, Plan, Test Plan
 
+The plan and test plan are written to `<Ticket>執行計畫.md` in the fixed seven-section format
+(`templates/execution-plan.md`: 架構 · 驗收原則 · 執行矩陣 · 待確認矩陣 · 測試矩陣 · 完成矩陣 · 上線順序) and kept
+current through implementation; the report digest (§18) draws from it.
+
 Bias: small, safe, existing-capability-first (`Understand -> Verify -> Modify`).
 **Bug/Feature/Migration**: existing-pattern-first; a SOLID alternative is only an
 option presented to the user, per all four `development-convention.md` §3b

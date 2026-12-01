@@ -105,12 +105,17 @@ asked.
 
 **Execution / change plan** (Mode A proposal, "how would you change this")
 
-| 需求 | 目標 | 修改位置 | 修改方式 | 可安全執行 |
-|---|---|---|---|---|
-| AC #1 / the ticket's own words | the observable result after the change | `path:line` / method | the concrete change: API, method, condition, column | ✅ 可實作 / ❓ 待確認 / ❌ 需決策 |
+| 需求 | 目標 | 修改位置 | 修改方式 | 寫時避開 | 可安全執行 |
+|---|---|---|---|---|---|
+| AC #1 / the ticket's own words | the observable result after the change | `path:line` / method | the concrete change: API, method, condition, column | the review points this row touches, as what to do (`-` if none) | ✅ 可實作 / ❓ 待確認 / ❌ 需決策 |
 
 - One row = one requirement -> one change. The row itself shows which requirement
   it serves; no "because the requirement says ..., therefore ..." prose.
+- 寫時避開 turns the review categories (`code-review-checks.md`, `failure-modes.md`) into
+  instructions for *this* row, so the diff is written right the first time and Gate 6 /
+  Mode R only confirm: `failure: write the inactive flag before delete`, `quantifier
+  "all" covers branch A and B`, `callers: 3 listed`. List only the categories the row
+  touches; L1 may drop the column.
 - 可安全執行 is the per-row verdict: ✅ evidence confirmed, the agent can
   implement it; ❓ a fact is missing; ❌ a business / compatibility decision only
   the user can make.

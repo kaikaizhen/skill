@@ -208,7 +208,7 @@ presents it is a digest, conclusion first (`thinking/explanation-standard.md` §
 ```
 1 Recommendation + one-line reason                       <- line one
 2 Manager Summary (§8) - five short answers, or a 4-row table
-3 Execution plan - | 需求 | 目標 | 修改位置 | 修改方式 | 可安全執行 |
+3 Execution plan - | 需求 | 目標 | 修改位置 | 修改方式 | 寫時避開 | 可安全執行 |
   (`thinking/explanation-standard.md` §4): one row per requirement, no justification prose
 4 To confirm - for every ❓ / ❌ row: | 待確認項目 | 請你提供 | 查法 | with the
   exact command / SQL / file / config key; plus any HIGH risk, each row

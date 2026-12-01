@@ -20,6 +20,21 @@ Answer each category with the actual behaviour at `path:line`, or `UNKNOWN`.
 
 A category is skipped only with a stated reason. Silence is not an answer.
 
+## The three protection goals (the test for every answer below)
+
+A to E say *where* it fails. These say *what the design must achieve* when it does.
+For each failure scenario the answer must hold on all three, or the gap is stated:
+
+| Goal | The question | What a good answer contains |
+|---|---|---|
+| **1 Debuggable** | When something unexpected happens, do I have enough information to find the cause? | the log / failure record carries a **correlation id** (request / trace / batch), the **input or its identifier**, the **step that failed**, and the error **class** (transient vs permanent); the failed state is kept (failed-id list, last error), never only a counter; nothing is swallowed |
+| **2 Easy to intervene** | When a person must step in, is it simple and safe? | a documented, **repeatable** repair action exists (re-send one item, rebuild one record) and is **idempotent**; it can be **limited in scope** and previewed (dry run, id list) before it runs; a **pause / disable switch** exists; a manual fix cannot collide with the schedule (C) |
+| **3 Keeps running** | Despite the anomaly, does everything not affected keep working? | **one bad item never blocks the rest** (isolate it: failed list / dead-letter, continue); the **dependency being down degrades** the feature rather than stopping the flow, with fail-open vs fail-closed decided and written down; retries are **bounded with backoff** so a failure is not amplified into an outage; timeouts are finite |
+
+How they meet A-E: goal 1 is mostly E; goal 2 is E (recovery) and C; goal 3 is A and B.
+A change that handles a failure by logging and moving on has met goal 3 and failed
+goals 1 and 2 if the log cannot name the item and nobody can replay it.
+
 ## A. Whole-operation failure
 
 Timeout, 5xx, bad credentials / key, whole batch rejected, an exception thrown
@@ -85,11 +100,14 @@ whose fields do not fit the target schema or rule, **a delete that fails**.
 ## Using it
 
 - **While designing** (every Mode A plan): the `Failure modes` entry of the proposal's
-  risk section; each gap becomes a decision for the user, not a silent default
-  (HARD RULE 12). **At Gate 6**: line 8 of the self-review confirms the diff really
+  risk section and, per plan row, the `寫時避開` cell phrased as the goal it serves
+  (`goal 3: bad record -> failed list, batch continues`); each gap becomes a decision
+  for the user, not a silent default (HARD RULE 12). **At Gate 6**: line 8 of the self-review confirms the diff really
   behaves as that entry says.
 - **In review** (`code-review-checks.md` §5): a delete / update path with no answer to B
   is at least 🟡 建議改善; a path where a stale record is served to users is 🔴 建議修正.
+  A failure path that meets none of the three goals (silent, unrepairable, blocks the
+  rest) is 🟡 at least; one that also loses data is 🔴.
 - **In E2E investigation**: "success on screen, wrong data later" is usually B or C;
   list the combination table first.
 - Failure handling that is out of the ticket's scope is raised as a question

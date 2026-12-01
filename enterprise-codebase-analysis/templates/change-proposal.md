@@ -105,12 +105,14 @@ Why not the alternatives:
 <!-- One row per requirement -> change; the row shows which requirement it serves,
      no "because ..., therefore ..." prose. 可安全執行: ✅ 可實作 / ❓ 待確認 /
      ❌ 需決策. List `No change` rows too - the deliberately untouched boundaries.
+     寫時避開 = the review categories this row touches, written as instructions
+     (`thinking/explanation-standard.md` §4); Gate 6 confirms them. L1 may drop it.
      Pseudocode only where the change is not obvious from the table. -->
 
-| 需求 | 目標 | 修改位置 | 修改方式 | 可安全執行 |
-|---|---|---|---|---|
-| AC #<n> | <observable result> | `<path:line>` / <method> | <concrete change: API / condition / column> | ✅ 可實作 |
-| - | <boundary kept> | `<path>` | **No change** | ✅ |
+| 需求 | 目標 | 修改位置 | 修改方式 | 寫時避開 | 可安全執行 |
+|---|---|---|---|---|---|
+| AC #<n> | <observable result> | `<path:line>` / <method> | <concrete change: API / condition / column> | <review points this row touches, as what to do: failure / quantifier / callers / boundary / re-run; `-` if none> | ✅ 可實作 |
+| - | <boundary kept> | `<path>` | **No change** | - | ✅ |
 
 ```
 ```
