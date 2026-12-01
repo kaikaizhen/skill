@@ -114,6 +114,7 @@ leads**; anything load-bearing is re-checked against current code before it is s
 | `NOT FOUND IN SCOPE` | the search ran and found nothing **in the range searched** - name the range |
 | `UNKNOWN` | no evidence either way, and it matters |
 | `NOT VERIFIED` | could not be executed or read here (environment, access, runtime-only) |
+| `DOC-VERIFIED` | behaviour of a framework / library / runtime / external API read in version-matched official documentation or the installed source - version and location given |
 
 `NOT FOUND IN SCOPE` and `NOT OBSERVED IN TRACED PATH` are **search outcomes**, not
 trust levels: the five memory trust levels stay exactly as they are
@@ -123,6 +124,30 @@ trust levels: the five memory trust levels stay exactly as they are
 **Not finding a consumer is not proof there is none; not finding a caller does not
 make the code dead.** Without evidence, never recommend removing a feature, dropping
 support, or returning a default value (`consistency-gate.md` §5).
+
+## Version-dependent claims
+
+When a conclusion or design rests on how something **outside this repository's own
+code** behaves - a framework, library, runtime, database engine or external API (what
+a method does, a default, a deprecation, whether a call exists, what an upgrade
+changes) - model memory is not evidence. Generic technology questions stay out of
+this skill (`../../SKILL.md` Applicability).
+
+1. Take the version in use from the repository (lock file, project file, image,
+   compatibility level) - never "latest".
+2. Read, in order: the installed or vendored source / local docs for that version ->
+   the official documentation or release notes for that version, when a fetch tool
+   exists (send the library and symbol only, never repository content) -> else
+   `NOT VERIFIED`.
+3. Record `Source: <section or installed path>, <version>` beside the claim
+   (`DOC-VERIFIED`).
+4. Memory alone is a lead, never `CONFIRMED`, and never the basis for an upgrade, a
+   replacement API or removing existing handling. Docs and observed behaviour
+   disagree -> state both; for current behaviour, current runtime evidence wins
+   (HARD RULE 6).
+
+Depth: L1 none unless a new API is called; L2 one source per claim the change rests
+on; L3 every such claim.
 
 ## Cost control
 

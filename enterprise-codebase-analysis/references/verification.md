@@ -42,6 +42,10 @@ Before changing a method or flow, find the tests that already cover it - unit an
 integration. Record what was found (and where you looked) in the analysis
 document under `## Existing Test Coverage`.
 
+### A bug is reproduced before it is fixed
+
+First record the failing result on the unfixed code, using the ticket's real input: an automated test, else a script, query or numbered manual steps with exact inputs (none possible: `NOT VERIFIED`, say why). After the fix re-run the **identical** reproduction - it must now pass; a test first run after the fix, never seen failing, proves nothing. It then stays as a regression case (HARD RULE 11), the related set and Gate 5 run 2 still run, and test data needing a DB write still needs approval.
+
 ### When existing tests cover the changed method / flow
 
 - **Keep every requirement and every regression case those tests already
@@ -88,8 +92,6 @@ PRE-EXISTING FAILURE   <test>   fails at baseline <ref> too - not caused by this
 ```
 
 and carry on. Only a test that passes at the baseline and fails now blocks the work. Never "fix" an unrelated broken test inside this ticket, and never delete, skip or weaken one to make the run green (HARD RULE 11) - if an unrelated failure makes the related set unrunnable, say so and let the user decide.
-
-A test that fails because the ticket **intentionally changes** the behaviour it asserts is updated to the new requirement, not left red and not counted as weakening: the plan names the test, the old and new assertion and the ticket line behind it, and Approval Gate #1 covers it. A failure with no requirement line behind it is a regression.
 
 "改 A 壞 B" is caught by items 2 and 3 of the related set, which is why they are derived from the impact analysis rather than guessed.
 

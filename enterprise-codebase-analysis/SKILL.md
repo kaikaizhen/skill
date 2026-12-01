@@ -192,7 +192,7 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 |---|---|
 | **The problem is unfamiliar**, or which principle applies is unclear - the diagnostic order (what is true -> how deep -> the real path -> what it risks -> does it fit what exists -> what it would break) and which principle fires when. A symptom met before can be located faster in `problem-map.md`, whose **absence of a row means nothing** | `thinking/README.md` |
 | **Every Mode A ticket, at the start** - does the ticket / task card match today's code, itself, other screens and clients, and its copy? Undefined cases, missing values, contradictions, wording problems raised as questions with an owner, unasked | `thinking/ticket-fit-check.md` |
-| **Gate 1** Requirement Resolution (every ticket) · **Gate 2** Active Carrier (page / "比照 X" / multi-carrier) · **Gate 4** Final Consistency (before Approval #1) | `requirement-evidence-gates.md` |
+| **Gate 1** Requirement Resolution (every ticket) · **Gate 2** Active Carrier (page / "比照 X" / multi-carrier); a stated performance / security / architecture limit becomes a checkable constraint row, never lowered to pass · **Gate 4** Final Consistency (before Approval #1) | `requirement-evidence-gates.md` |
 | **Gate 3** Capability Ownership - reuse, a MISSING claim, or any new method / parameter / abstraction / shared-code change | `thinking/capability-reuse.md` |
 | **Gate 5** Contract Preservation - any change to an existing flow; runs TWICE | `thinking/regression-validator.md` |
 | An E2E run shows a user-visible anomaly, data inconsistency, duplicate / lost / overwritten data, a cross-system side effect, or the user asks for a deep root cause analysis | `e2e-investigation.md` (+ `templates/e2e-bug-report.md`) |
@@ -200,8 +200,8 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | A requirement or design draft is judged before code - a ticket that depends on an external system ("can it be done as written?"), two competing designs for one feature, a design owner's review, or "why does their design differ from mine?" | `thinking/design-review-lens.md` |
 | **Any change whose code can fail at run time** (write / update / delete, a call to another system, a loop or job, parsing, validation) or that edits error handling; a review asking "what if it fails" - whole-operation, single-item (failed delete), ordering, config / scope, observability | `thinking/failure-modes.md` |
 | The change must stop the same request being processed twice, or a duplicate / half-written row was observed - layered lock + idempotent write + transaction, where to place the guard, how to verify under real concurrency | `thinking/duplicate-write-defence.md` |
-| **Gate 7** Codebase Consistency - before the solution: existing implementation first, semantic integrity, identifier lifecycle, cross-layer meaning, solution comparison; verdict feeds the Approval Recommendation | `thinking/consistency-gate.md` |
-| Choosing analysis depth - the L1 / L2 / L3 tier, outward search order, early exit, escalation triggers, evidence labels, cost control | `thinking/risk-tiers.md` |
+| **Gate 7** Codebase Consistency - before the solution: existing implementation first, semantic integrity, identifier lifecycle, cross-layer meaning, solution comparison; verdict feeds the Approval Recommendation; at L3 / R3 an independent challenge (§7) | `thinking/consistency-gate.md` |
+| Choosing analysis depth, or a conclusion that rests on framework / library / API / version behaviour (read the matching version's docs, never memory) - the L1 / L2 / L3 tier, outward search order, early exit, escalation triggers, evidence labels, cost control | `thinking/risk-tiers.md` |
 | A change touches a **server-rendered page with client-side show / hide** - porting UI / logic onto a different base ("比照 X", "邏輯照舊、UI 照新"), adding or moving a form field, restyling controls, a page with several entry paths (normal / redirect / post-back) | `thinking/ui-visibility-and-port.md` |
 | **Gate 6** Self-Review - every Mode A implementation, after Gate 5 run 2 - and the write-time quality rules used from analysis onward | `thinking/code-quality-gates.md` |
 | The user asks for a **review** of an existing MR / branch / diff / commit range (Mode R) - procedure, then the nine checks every review runs by default | `code-review.md` + `thinking/code-review-checks.md` |
@@ -212,12 +212,12 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | Scan depth, stop conditions, carrier / registration traps | `thinking/scoped-scan.md` |
 | Writing code after Approval #1 - convention order, refactor vs bug/feature strategy, error handling, logging | `development-convention.md` |
 | P1-P5 need depth, or a new rule is proposed for this skill | `thinking/engineering-principles.md` |
-| Build verification, which tests to run, **the Fix Loop** after a failure, 驗收標準 / retrospective documents | `verification.md` |
+| Build verification, a bug reproduced before it is fixed, which tests to run, **the Fix Loop** after a failure, 驗收標準 / retrospective documents | `verification.md` |
 | Context budget is tight, context is being trimmed / summarised, the model was switched mid-ticket, or the question is about provider / endpoint / retrieval / decision seams | `runtime-contract.md` |
 | Any git step beyond `status` / `diff` / `log`, or a branch / commit message | `git-safety.md` |
 | Any DB access, and always before any write | `database-safety.md` |
 | A task needs a password / token / key / connection string, or the user pastes one - secret-store check (gopass / pass), never echo, the paste notice | `secret-handling.md` |
-| **Creating or editing anything in `SKILL.md` / `references/` / `templates/` / `scripts/`**, moving content between engine and workspace, adding a principle or example - organization fact or neutral knowledge? run the scan; also a general principle found in the workspace -> promote | `boundary.md` + `scripts/boundary-scan.sh` |
+| **Creating or editing anything in `SKILL.md` / `references/` / `templates/` / `scripts/`**, moving content between engine and workspace, adding a principle or example - organization fact or neutral knowledge? run the scan; also a general principle found in the workspace -> promote; and before keeping such an edit, or when asked to evaluate the skill, its regression eval on the organization's own closed cases (never part of a ticket) | `boundary.md` + `scripts/boundary-scan.sh` + `skill-eval.md` |
 | **Writing** new reusable knowledge - admitted at all? which layer, which unit, update / create / split / reject | `memory-admission.md` (sufficient on its own) |
 | **Reading / locating** memory - trust model, layout, when to re-verify | `memory-system.md` |
 | Evidence conflict, demotion, correction, promotion, delta reporting - only when that situation occurs | `memory-operations.md` |

@@ -214,7 +214,7 @@ SELF-REVIEW (Gate 6)
 4 Cross-layer consistency   : OK | N/A - no shared rule touched | <finding>
 5 Validation order / errors : OK | <finding>
 6 Maintainability           : OK | <finding>
-7 Tests                     : EXECUTED AND PASSING | STATIC REVIEW ONLY
+7 Tests + constraint rows   : EXECUTED AND PASSING | STATIC REVIEW ONLY
                               | NOT VERIFIED   + gaps
 8 Failure modes             : OK (as planned) | N/A - <reason> | <finding>
                               (`failure-modes.md`; the diff behaves as the plan states)

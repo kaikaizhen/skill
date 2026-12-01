@@ -216,6 +216,7 @@ Semantic Consistency  <meaning before -> meaning after, per field touched>
 Solution Comparison   <the real options, against the aspects above>
 Consistency Recommend <the option that best fits this project's design, and why>
 Open Questions        <unconfirmed contract, risk or decision - with the question>
+Challenge             INDEPENDENT | SELF-CHALLENGE -> n findings: x fixed / y traded / z noise (§7)
 Verdict               PASS | PASS WITH CONDITIONS | NEEDS HUMAN DECISION | BLOCKED
 ```
 
@@ -229,3 +230,21 @@ Verdict               PASS | PASS WITH CONDITIONS | NEEDS HUMAN DECISION | BLOCK
 The gate **recommends**; it never self-approves and never bypasses Approval Gate #1.
 A `NEEDS HUMAN DECISION` or `BLOCKED` verdict is stated with the exact question to
 answer - the agent does not choose a business rule for the user (HARD RULE 12).
+
+## 7. Independent challenge (high risk only)
+
+`Disproof tried` is the author testing one claim; here a separate viewpoint attacks
+the conclusion. **Runs when** an L3 block recommends a design, a change is R3
+(`failure-modes.md` F), a data-loss / security root cause is about to be `CONFIRMED`,
+or the user asks - never L1 / L2.
+
+1. **Extract** the artifact and the contract (requirements, constraint rows, contrary evidence); omit your reasoning.
+2. **Challenge** from a separate context when the host offers one (fresh agent or
+   session), told to *find what is wrong* - unstated assumption, viable option rejected
+   early, hidden coupling, broken contract, an input or failure it does not survive,
+   never "is this good"; else a separate pass labelled `SELF-CHALLENGE` (weaker).
+3. **Reconcile** each finding against current code: contract misread (fix it) ·
+   actionable (change the proposal) · trade-off (tell the user) · noise (say why).
+4. **At most 2 cycles**; findings still open -> `NEEDS HUMAN DECISION`; findings but none
+   actionable is validating, not challenging: escalate. Nothing goes to an external
+   service or CLI without approval (HARD RULE 17).

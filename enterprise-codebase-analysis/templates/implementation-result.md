@@ -108,7 +108,7 @@ Self-Review (Gate 6):
 4 Cross-layer consistency   : OK | N/A - no shared rule touched | <finding>
 5 Validation order / errors : OK | <finding>
 6 Maintainability           : OK | <finding>
-7 Tests                     : EXECUTED AND PASSING | STATIC REVIEW ONLY
+7 Tests + constraint rows   : EXECUTED AND PASSING | STATIC REVIEW ONLY
                               | NOT VERIFIED  + gaps
 Findings for the user: NONE
 <!-- else the review table (explanation-standard.md §4), one self-contained row

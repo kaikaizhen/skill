@@ -94,6 +94,26 @@ level-1 line against current code, the other lines, other screens / clients and 
 copy, and raise every **confirmed** doubt as a question with an owner - before the
 plan, not after the user spots it. Procedure and row format: `thinking/ticket-fit-check.md`.
 
+**Constraint rows (only when a constraint exists).** The ticket, its AC, the repository's
+own rule files or the affected flow may limit performance (latency, query count, size),
+security (who may call, what input is trusted), architecture (layering, dependency
+direction) or compatibility. Each becomes a row in the plan's 驗收原則 / 完成矩陣 - no new document:
+
+| Constraint | Source | Pass condition (observable) | Checked by | Result |
+|---|---|---|---|---|
+
+- The source is the ticket, a repository rule or the user, never invented. A limit
+  implied without a number is asked of its owner, default `no worse than today's
+  measured behaviour`; the skill sets no threshold of its own.
+- The pass condition names what is run or read: a test, a query plan, a counted log,
+  or an analyzer / lint / architecture rule the repository already owns - preferred
+  over a test written for this change alone. No check possible -> `NOT VERIFIED`,
+  never "met". Gate 6 line 7 reports each row with its three labels.
+- **A constraint is never lowered to pass**: no relaxed threshold, disabled or
+  suppressed rule, new exclusion, skipped check, or edit to the repository's own
+  lint / CI / budget configuration inside the diff. If it cannot be met, report it
+  with the evidence and ask (HARD RULES 11, 12). L1 skips this unless one is stated.
+
 **Stop condition:** every level-1 requirement has a row with a classification, and
 every confirmed doubt is either asked (with a default) or recorded as `ticket matches current state`.
 
