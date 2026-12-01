@@ -14,13 +14,7 @@ name a category. Reviewing only the correctness of the diff's own lines is not a
 review: **the question is what this change does to the real execution path and to
 the existing callers.**
 
-Mode R reuses, rather than re-inventing: the seven quality dimensions and the
-severity ladder come from `thinking/code-quality-gates.md`, the nine mandatory check
-categories from `thinking/code-review-checks.md`, contract loss from
-`thinking/regression-validator.md`, reuse and negative evidence from `thinking/capability-reuse.md`,
-and reply shape, table format and prose rules from `thinking/explanation-standard.md`. No
-gate paperwork (Gates 1-5) and no branch, commit, build-to-complete or memory
-write are required.
+Mode R reuses: quality dimensions and severity ladder `thinking/code-quality-gates.md`, the nine checks `thinking/code-review-checks.md`, failure states `thinking/failure-modes.md`, contract loss `thinking/regression-validator.md`, reuse and negative evidence `thinking/capability-reuse.md`, reply shape `thinking/explanation-standard.md`. No gate paperwork (Gates 1-5) and no branch, commit, build-to-complete or memory write.
 
 **Division of authority - there is no single company-wide review document.**
 
@@ -41,7 +35,7 @@ the repositories here, and what differs between them:
 ## 1. Resolve the two ends of the diff - ask, never assume
 
 A review of the wrong range is worse than no review. **Never default to a branch
-name** - not `origin/qa`, not `main`, not `develop`, not the last commit.
+name** (`origin/qa`, `main`, `develop`, the last commit).
 
 ```
 git status -sb ; git branch --show-current ; git log --oneline -5 ; git remote -v
@@ -53,22 +47,14 @@ REVIEW SCOPE  head: <branch/commit>  base: <branch/commit>  files: <n> (+i/-d)
   evidence (the MR the branch belongs to, its stated integration branch, the
   merge-base), **say which evidence you used**, and proceed only if it is
   unambiguous. Two plausible targets -> ask, and stop.
-- A pasted diff is its own scope; say so, do not guess which branch it came from.
-- `git fetch` only if the user asks: review what is local and say the base may be
-  stale, rather than mutating the repository's remote state (`git-safety.md`).
+- A pasted diff is its own scope; do not guess which branch it came from.
+- `git fetch` only if the user asks; review what is local and say the base may be stale
+  (`git-safety.md`).
 
-**MR / PR API access is optional - check, do not assume either way.** If the
-installation declares a forge CLI (`workspace/PROFILE.md` -> Organization-Specific
-Procedures), use it **read-only** to resolve the MR's real source and target branch
-and its file list, then read the content with local `git`; the Review Scope then says
-the range came from the MR, not from a guess. **Creating, approving, merging or
-commenting is still the user's** (HARD RULE 1).
+**MR / PR API access is optional - check, do not assume.** If the installation declares a forge CLI (`workspace/PROFILE.md` -> Organization-Specific Procedures), use it **read-only** to resolve the MR's real source / target branch and file list, then read content with local `git`; the Review Scope says the range came from the MR. **Creating, approving, merging or commenting is still the user's** (HARD RULE 1).
 
-With no such access - or when it cannot reach the server - the MR is reviewed through
-one of three local substitutes: the local branch comparison, a commit range, or the
-diff the user pastes. That is allowed, but **never describe it as having reviewed the
-merge request itself**: state which substitute was used and what it cannot see -
-commits pushed after your local copy, the MR's description and discussion, its approval state and CI result, any file outside the diff you were given. Either way the call-path trace (§2.5) and the six default checks run in full - a missing API is a scope caveat, never a reason to shrink the review to the diff's own lines.
+With no such access, or when it cannot reach the server, review through a local substitute (branch comparison, a commit range, or a pasted diff). Allowed, but **never describe it as having reviewed the merge request itself**: state the substitute and what it cannot see - commits pushed after your local copy, the MR description and discussion, approval state and CI result, files outside the diff. Either way the call-path trace (§2.5) and the default checks run in full; a missing API is a scope caveat, never a reason to shrink the review to the diff's own lines.
+
 ## 2. Diff first, then only the context the diff demands
 
 The MR diff is the review scope. Reading beyond it is allowed only to answer a
@@ -82,13 +68,14 @@ Widen for exactly these reasons:
 | a changed shared method, DTO, base class, filter, middleware, extension | every caller, then each caller's class of behaviour (P3) |
 | a changed or added validation / business rule | the other layers computing the same rule (dimension 4) + what existing data looks like (dimension 2) |
 | a changed query, entity, migration or stored procedure | the schema, nullability, and who else writes that column (read-only, `database-safety.md`) |
+| a new outbound write, sync, retry or scheduled job | the target's other writers, its initial-load path, and how a failed item is found and repaired (`thinking/failure-modes.md` A-E) |
 | a removed line | what used to depend on it - a deleted check, log, audit write or side effect is the highest-yield finding in any diff |
 
-Not reasons to widen: completeness, curiosity, "while I am here", or auditing the repository's pre-existing quality.
+Not reasons to widen: completeness, curiosity, "while I am here", auditing pre-existing quality.
 
 ## 2.5 The call-path trace (required output, every review)
 
-Not an optional deep dive: before grading anything, follow what the change **newly calls or now routes through**, down to the code that really performs I/O - entry point, service, data-access member, the actual query or stored procedure, plus any helper that sends mail, calls a service, touches a cache or enqueues work. **Read the implementation; a method name is never evidence of what it does.**
+Before grading anything, follow what the change **newly calls or now routes through**, down to the code that really performs I/O: entry point, service, data-access member, the actual query or stored procedure, any helper that sends mail, calls a service, touches a cache or enqueues work. **Read the implementation; a method name is never evidence of what it does.**
 
 The report carries this as its own block (`templates/code-review.md`):
 
@@ -102,6 +89,8 @@ External I/O:     <cache / mail / HTTP / queue, with its timeout> | NONE
 Registration:     <new or changed DI registration + lifetime> | UNCHANGED
 Contract surface: <DTO fields / status codes / messages that changed> | UNCHANGED
                   consumers: <web / app / partner / internal> | UNKNOWN CALLERS
+On failure:       <per changed write / call / delete: what each store holds after a whole-operation
+                  and a single-item failure, who can see it, how it is repaired> | NO FAILABLE STEP
 Not traced:       <what was left closed, and why>
 ```
 
@@ -140,7 +129,7 @@ operability / maintainability of delivery assets. They are *reported* in impact 
 | 3 | **Security** | injection, missing or bypassable authorization, IDOR, unencoded output, brute-forceable one-time code, hard-coded secret. Server-side enforcement is not a separate pass: a missing server-side check on a mutation, authorization or ownership decision is priority 1 (P1, HARD RULE 14) |
 | 4 | **Compatibility break** | existing data, old records, existing callers, partial updates, a response contract its consumers still depend on; contract loss on Gate 5's dimensions - especially a deleted side effect, audit record or auth check (`thinking/regression-validator.md`) |
 | 5 | **Runtime failure** | `null`, parse, cast, index, overflow, date range, culture, unhandled failure branch, blocked async chain, lock held across external I/O |
-| 6 | **Partial success** | data committed but the caller told it failed, or a required follow-up step silently skipped |
+| 6 | **Partial success / failure state** | data committed but the caller told it failed, or a required follow-up step silently skipped; a failed delete or item leaving a live-looking record; a retry overwriting newer data (`thinking/failure-modes.md`) |
 | 7 | **Failure-contract gap** | a promised status or "no partial output" that a later `await`, I/O or dispose can break; a validation that accepts truncated or empty input (check 8) |
 | 8 | **Operability gap** | a job or pipeline step that cannot be re-run or overlaps itself, finished resources never cleaned up, the same logic copied into several environment files, a class with several independent reasons to change (check 9) |
 | 9 | Then error-handling detail, convention conformance, maintainability, duplication, magic values (`thinking/encoded-values.md`), test gaps |
@@ -241,7 +230,7 @@ REVIEW RESULT: BLOCKING ISSUES FOUND (<n>) | NON-BLOCKING FINDINGS ONLY (<n>)
              | CANNOT COMPLETE REVIEW - <what is missing>
 ```
 
-Say explicitly what was **not** reviewed: files skipped, a layer not opened, a runtime behaviour not reproducible here. A review that hides its own blind spots is worse than a short one that names them.
+Say what was **not** reviewed: files skipped, a layer not opened, a behaviour not reproducible here. A review that hides its blind spots is worse than a short one that names them.
 
 ## 7. Mode R hard boundaries
 

@@ -115,7 +115,8 @@ columns, secret locations, business-rule files) live in the workspace, indexed f
 ## 5. Exception handling and partial success
 
 Run the five categories of `failure-modes.md` first (every changed write, call, loop or
-error handler); the points below are the in-process part.
+error handler) and record the outcome on the `On failure:` line of the traced path and
+the `Failure modes` line of the Dimension Pass; the points below are the in-process part.
 
 - **Post-write side actions**: when the data write succeeds and a follow-up action
   (mail, push, log, analytics, cache invalidation, a change hook) fails, what

@@ -77,6 +77,8 @@ whose fields do not fit the target schema or rule, **a delete that fails**.
 - Can anyone answer "did record X reach the target?" without reading both stores by hand?
 - Is there a **reconciliation** (count / checksum / sample comparison) that catches
   drift the failure handling missed, and who looks at it?
+- **Recovery**: when a failure is found, how is it repaired - re-run, replay from a
+  queue, a documented manual fix - by whom, and is that action itself safe to repeat?
 - Metrics distinguish "queued", "processed", "failed", "retrying"; a counter that
   resets on restart is stated as such.
 

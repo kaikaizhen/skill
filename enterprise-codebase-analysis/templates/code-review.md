@@ -76,6 +76,8 @@ External I/O:     <cache / mail / HTTP / queue + its timeout> | NONE
 Registration:     <new or changed DI registration + lifetime> | UNCHANGED
 Contract surface: <DTO fields / status codes / messages changed> | UNCHANGED
                   consumers: <web / app / partner / internal> | UNKNOWN CALLERS
+On failure:       <per changed write / call / delete: what each store holds after a whole-operation
+                  and a single-item failure; who can see it; how it is repaired> | NO FAILABLE STEP
 Not traced:       <what stayed closed, and why>
 ```
 
@@ -128,6 +130,7 @@ Contract loss (Gate 5 dims) : unchanged | <delta> - <intended? evidence>
 Requirement conformance (7) : OK | N/A | ❌ <quantifier / wording / stale test, path:line>
 Failure contract (8)        : OK | N/A | ❌ <promised failure that can escape, path:line>
 Operability (9)             : OK | N/A | ❌ <re-run, cleanup, duplication or multi-responsibility, path:line>
+Failure modes (A-E)         : OK | N/A - <reason> | ❌ <category + state left behind, path:line>
 ```
 
 ## Tests
