@@ -63,6 +63,7 @@ Then write it down for a reader who has never seen the system:
 | `regression-validator.md` | any change to an existing flow - the seven contract dimensions, run twice (Gate 5) |
 | `capability-reuse.md` | reusing a capability, claiming something is missing, or touching shared code (Gate 3) |
 | `duplicate-write-defence.md` | the same request can be processed twice, or a duplicate / half-written row was observed |
+| `failure-modes.md` | **every change whose code can fail at run time** or that edits error handling (write, call to another system, loop / job, parsing, validation), and any review of "what happens when it fails" - five categories (whole operation, single item incl. failed delete, flow and order, config and scope, observability) |
 | `table-design.md` | a table or column is created or changed |
 | `design-review-lens.md` | judging a requirement or a design draft before code: can the ticket be done as written against the external contract, where each piece of state lives, shared module vs caller responsibility, why two sound designs differ |
 | `code-review-checks.md` | reviewing a diff - the nine mandatory check categories |

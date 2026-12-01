@@ -123,6 +123,11 @@ Why not the alternatives:
 Risk: Low / Medium / High
 Because:
 
+<!-- Failure modes (`thinking/failure-modes.md`): L1 one line `unchanged - <why>`; L2 a row per
+     applicable category; L3 all five. State what each place holding state contains
+     after the failure; a category is skipped only with a reason. -->
+Failure modes:
+
 ## Validation Plan
 
 <!-- Include a before/after comparison per non-`unchanged` Gate 5 row. -->

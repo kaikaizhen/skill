@@ -194,7 +194,7 @@ the untested dimensions above are clear (HARD RULE 10, HARD RULE 11).
 
 Trigger: any Mode A implementation, every time. It runs **after** Gate 5 run 2 and
 reviews the real diff, not the plan. Length is proportional - a one-line fix is
-seven short lines; it is never skipped, and never becomes a repository scan.
+eight short lines; it is never skipped, and never becomes a repository scan.
 
 ```
 SELF-REVIEW (Gate 6)
@@ -206,6 +206,8 @@ SELF-REVIEW (Gate 6)
 6 Maintainability           : OK | <finding>
 7 Tests                     : EXECUTED AND PASSING | STATIC REVIEW ONLY
                               | NOT VERIFIED   + gaps
+8 Failure modes             : OK (as planned) | N/A - <reason> | <finding>
+                              (`failure-modes.md`; the diff behaves as the plan states)
 ```
 
 Severity is one of **three** levels, and it is never mixed with how sure you are or

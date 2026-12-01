@@ -107,6 +107,11 @@ High     schema, auth, serialization format, transaction boundary, audit path,
          or any unresolved HIGH row from Gate 5
 ```
 
+**Failure modes** are stated beside the grade (`thinking/failure-modes.md`): after a
+failure, what does each place that holds state contain, can a reader tell, can anyone
+repair it. A change that touches a write, a call, a loop or existing error handling has
+an entry; `unchanged - <reason>` is the L1 form.
+
 A bare `Risk: Low` is not acceptable - name what makes it that grade. The grade must
 agree with Gate 5's risk rows; if they disagree, Gate 5 wins and the report is
 corrected (Gate 4).

@@ -20,11 +20,10 @@ never "understand the whole system first".
 Organization repositories only. Evidence: a folder under
 `workspace/memory/repositories/`, a namespace or marker in `workspace/PROFILE.md`,
 repository-local instructions saying so, or the user saying so. A generic technology
-is never evidence - generic technology questions ("what is Redis / async", "Solr vs
-Elasticsearch"), greenfield work, tooling questions and anything needing a push /
-MR / PR are **not** this skill. The task must actually turn on this organization's
-repositories, architecture, business flow, current implementation, cross-repository
-relationships or memory. Routing: `~/.claude/CLAUDE.md`; detail: `usage.md`.
+is never evidence - generic technology questions ("what is Redis / async"), greenfield
+work, tooling questions and anything needing a push / MR / PR are **not** this skill.
+The task must turn on this organization's repositories, architecture, business flow,
+implementation, cross-repository relationships or memory. Routing: `~/.claude/CLAUDE.md`; detail: `usage.md`.
 
 **Engine / workspace boundary.** `SKILL.md`, `references/` and `templates/` are the
 reusable engine and never depend on one organization's facts (classify before writing:
@@ -101,8 +100,8 @@ evidence label or an approval line. Detail and per-task table shapes:
 
 ## Evidence & Scope Invariants
 
-`SCOPE FIRST / EVIDENCE ENOUGH / STOP WHEN SUFFICIENT`. Detail lives in
-`thinking/scoped-scan.md`, `thinking/capability-reuse.md` and `thinking/engineering-principles.md`.
+`SCOPE FIRST / EVIDENCE ENOUGH / STOP WHEN SUFFICIENT`. Detail: `thinking/scoped-scan.md`,
+`thinking/capability-reuse.md`, `thinking/engineering-principles.md`.
 
 - Scope this issue first, at a depth proportional to it, and stop scanning the moment you can implement safely. `Unknown != Blocking`.
 - **Negative evidence**: "I did not find it" is not "it is not there". `CONFIRMED MISSING` needs the active carrier, the capability owner and the authoritative mutation path all confirmed; short of that it is `NOT OBSERVED IN TRACED PATH` (Gate 3).
@@ -126,6 +125,7 @@ the nine checks a review always runs: `thinking/code-review-checks.md`.
 - **Boundaries** - `null`, empty, whitespace, format, extremes, overflow; a date against the range its type *and* its column allow.
 - **One rule, one condition** - the same business rule must not disagree between frontend, backend, DB, preview and status calculation without a requirement.
 - **Trunk comparison, unasked** - after editing or porting a page, diff the trunk's ids / handlers / visibility classes / validation keys against the current file and report only what was *lost* (`thinking/ui-visibility-and-port.md` §0). The user is never the detector.
+- **Failure modes, every change** - for any write, call, loop or edit of error handling, state what each place holding state contains after a whole-operation and a single-item failure, and who can see and repair it (`thinking/failure-modes.md`; L1 is one line). A failed delete that leaves a live-looking record is the classic miss.
 - **Verification honesty** - every test claim is `EXECUTED AND PASSING`, `STATIC REVIEW ONLY` or `NOT VERIFIED`; never the first without the command.
 
 ## HARD RULES (never weakened, never overridden)
@@ -198,6 +198,7 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | An E2E run shows a user-visible anomaly, data inconsistency, duplicate / lost / overwritten data, a cross-system side effect, or the user asks for a deep root cause analysis | `e2e-investigation.md` (+ `templates/e2e-bug-report.md`) |
 | A table / Schema change is involved - `CREATE TABLE`, `ALTER TABLE`, a column, type, NULL, DEFAULT, PK / unique key / index / constraint, a relation or Schema refactor, a design draft, or "does this Schema change break existing behaviour" | `thinking/table-design.md` (design rules) + `table-review.md` (fixed review format) |
 | A requirement or design draft is judged before code - a ticket that depends on an external system ("can it be done as written?"), two competing designs for one feature, a design owner's review, or "why does their design differ from mine?" | `thinking/design-review-lens.md` |
+| **Any change whose code can fail at run time** (write / update / delete, a call to another system, a loop or job, parsing, validation) or that edits error handling; a review asking "what if it fails" - whole-operation, single-item (failed delete), ordering, config / scope, observability | `thinking/failure-modes.md` |
 | The change must stop the same request being processed twice, or a duplicate / half-written row was observed - layered lock + idempotent write + transaction, where to place the guard, how to verify under real concurrency | `thinking/duplicate-write-defence.md` |
 | **Gate 7** Codebase Consistency - before the solution: existing implementation first, semantic integrity, identifier lifecycle, cross-layer meaning, solution comparison; verdict feeds the Approval Recommendation | `thinking/consistency-gate.md` |
 | Choosing analysis depth - the L1 / L2 / L3 tier, outward search order, early exit, escalation triggers, evidence labels, cost control | `thinking/risk-tiers.md` |
@@ -223,8 +224,7 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | Mode B - phases, repository kind, memory seeding | `repository-onboarding.md` |
 | The task needs an organization-only tool, ticket system or companion knowledge source | `workspace/PROFILE.md` -> Organization-Specific Procedures |
 | **Background capability** - the operator's own knowledge base: consult before answering, propose durable knowledge to its review queue once stable. **Silently inactive without a token** | `rag-notes.md` |
-| Unsure whether to invoke, what the user is asked, where output goes | `usage.md` |
-| A worked end-to-end example is genuinely needed | `examples.md` |
+| Unsure whether to invoke, what the user is asked, where output goes · a worked end-to-end example is needed | `usage.md` · `examples.md` |
 
 ## Memory Routing
 
@@ -237,7 +237,7 @@ Trust (who wins on disagreement)
 ```
 
 - Memory is navigation; **current evidence is authoritative for current behaviour**. Load the ticket's repository folder plus only the `shared/` + `global/` entries it touches - never every repository's.
-- Trust levels are `CONFIRMED` `INFERRED` `UNKNOWN` `OUTDATED` `CONFLICTING` - these five only. "grep found nothing" is not one of them.
+- Trust levels: `CONFIRMED` `INFERRED` `UNKNOWN` `OUTDATED` `CONFLICTING` only. "grep found nothing" is not one.
 - Trusted as navigation **without re-verifying every fact**; spot-check one only when it affects this change's correctness, evidence contradicts it, it looks stale, or the ticket depends on it.
 - **Do not automatically persist task findings** - `Memory Delta: NONE` is a normal
   result. Before writing, run the admission gate (`memory-admission.md`):
