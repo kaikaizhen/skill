@@ -8,14 +8,14 @@ Approval Gate #1.
 
 **The full review is the default.** Every trigger - a local `git diff`, a branch
 comparison, a GitLab / GitHub merge request, a named commit range, a pasted diff -
-runs the call-path trace (§2.5) and all six check categories
+runs the call-path trace (§2.5) and all nine check categories
 (`thinking/code-review-checks.md`) without being asked, and without waiting for the user to
 name a category. Reviewing only the correctness of the diff's own lines is not a
 review: **the question is what this change does to the real execution path and to
 the existing callers.**
 
 Mode R reuses, rather than re-inventing: the seven quality dimensions and the
-severity ladder come from `thinking/code-quality-gates.md`, the six mandatory check
+severity ladder come from `thinking/code-quality-gates.md`, the nine mandatory check
 categories from `thinking/code-review-checks.md`, contract loss from
 `thinking/regression-validator.md`, reuse and negative evidence from `thinking/capability-reuse.md`,
 and reply shape, table format and prose rules from `thinking/explanation-standard.md`. No
@@ -128,19 +128,22 @@ change, and the review says plainly that the two decisions are separate.
 
 ## 4. What to look for, in priority order
 
-All six categories of `thinking/code-review-checks.md` run by default - correctness,
+All nine categories of `thinking/code-review-checks.md` run by default - correctness,
 security, performance / I/O, asynchrony and transactions, exception handling and
-partial success, project convention. They are *reported* in impact order:
+partial success, project convention, requirement conformance, failure contract,
+operability / maintainability of delivery assets. They are *reported* in impact order:
 
 | # | What | Typical shape |
 |---|---|---|
 | 1 | **Functional defect** | wrong logic, inverted condition, wrong operator or boundary, a result computed and discarded, an unreachable or no-op change |
-| 2 | **Business-rule mismatch** | the code does not do what the requirement or the repository's recorded business rules (`.agents/rules/` and the like) say, or two layers now disagree |
+| 2 | **Business-rule mismatch** | the code does not do what the requirement or the repository's recorded business rules (`.agents/rules/` and the like) say, or two layers now disagree; also a requirement sentence whose quantifier ("always / all / every") covers a branch still on the old behaviour (check 7) |
 | 3 | **Security** | injection, missing or bypassable authorization, IDOR, unencoded output, brute-forceable one-time code, hard-coded secret. Server-side enforcement is not a separate pass: a missing server-side check on a mutation, authorization or ownership decision is priority 1 (P1, HARD RULE 14) |
 | 4 | **Compatibility break** | existing data, old records, existing callers, partial updates, a response contract its consumers still depend on; contract loss on Gate 5's dimensions - especially a deleted side effect, audit record or auth check (`thinking/regression-validator.md`) |
 | 5 | **Runtime failure** | `null`, parse, cast, index, overflow, date range, culture, unhandled failure branch, blocked async chain, lock held across external I/O |
 | 6 | **Partial success** | data committed but the caller told it failed, or a required follow-up step silently skipped |
-| 7 | Then error-handling detail, convention conformance, maintainability, duplication, magic values (`thinking/encoded-values.md`), test gaps |
+| 7 | **Failure-contract gap** | a promised status or "no partial output" that a later `await`, I/O or dispose can break; a validation that accepts truncated or empty input (check 8) |
+| 8 | **Operability gap** | a job or pipeline step that cannot be re-run or overlaps itself, finished resources never cleaned up, the same logic copied into several environment files, a class with several independent reasons to change (check 9) |
+| 9 | Then error-handling detail, convention conformance, maintainability, duplication, magic values (`thinking/encoded-values.md`), test gaps |
 
 Stop pushing deeper once the remaining effort would only buy style points.
 
@@ -158,6 +161,9 @@ complete on its own (no "same as #2", no "see above"):
   嚴重度 🔴 建議修正 / 🟡 建議改善 / 🟢 小問題或備註 · 驗證 ✅ 已驗證 / ❓ 待確認 ·
   新舊 本次新增 / 既有 / 既有但本次擴大. 程式來源 carries `path:line` plus the
   evidence; unreachable proof -> ❓ with `UNVERIFIED - <what>`.
+- **Category label.** Start 原因／風險 with `[Spec]`, `[Correctness]`, `[Security]`,
+  `[Performance]` or `[Standards]` (mapping in `thinking/code-review-checks.md` ->
+  Lights and labels). It is a filter for the reader, never a fourth axis.
 - **Severity is judged by real impact.** Do not file improvements as 🔴: a review
   whose every line is 🔴 tells the reader nothing. Expect most diffs to produce
   zero or one 🔴.

@@ -25,6 +25,9 @@ the user's (HARD RULE 1).
      嚴重度 🔴 建議修正 / 🟡 建議改善 / 🟢 小問題或備註   (how bad if real)
      驗證   ✅ 已驗證 / ❓ 待確認                        (how sure we are)
      新舊   本次新增 / 既有 / 既有但本次擴大            (where it came from)
+     原因／風險 starts with a category label: [Spec] [Correctness] [Security]
+     [Performance] [Standards] (code-review-checks.md -> Lights and labels). It is a
+     filter for the reader, not a fourth axis.
      Judged by real impact - most diffs yield zero or one 🔴. ❓ rows belong in the
      待確認事項 block below, not here, and carry a conditional severity. If the
      repository's own review chapter words these levels differently, ITS wording
@@ -32,8 +35,8 @@ the user's (HARD RULE 1).
 
 | 嚴重度 | 驗證 | 新舊 | 程式來源 | 原因／風險 | 建議修改方式 |
 |---|---|---|---|---|---|
-| 🔴 建議修正 | ✅ 已驗證 | 本次新增 | `<path:line>` evidence `<path:line>` | Trigger: <input / state / population> -> Impact: <what the user or data experiences> | <smallest fix, naming the API / method> |
-| 🟡 建議改善 | ✅ 已驗證 | 既有但本次擴大 | `<path:line>` | <trigger -> impact> | <fix> |
+| 🔴 建議修正 | ✅ 已驗證 | 本次新增 | `<path:line>` evidence `<path:line>` | [Spec] Trigger: <input / state / population> -> Impact: <what the user or data experiences> | <smallest fix, naming the API / method> |
+| 🟡 建議改善 | ✅ 已驗證 | 既有但本次擴大 | `<path:line>` | [Standards] <trigger -> impact> | <fix> |
 
 Counts: 🔴 <n> · 🟡 <n> · 🟢 <n> ｜ 待確認 ❓ <n> ｜ 本次新增 <n> · 既有 <n>
 <!-- The three axes are counted separately; a ❓ is in no severity total. -->
@@ -122,6 +125,9 @@ Question:      <one concrete question>  ->  <who can answer it>
 6 Maintainability           : OK | N/A | ❌ <...>
 7 Tests                     : OK | N/A | ❌ <...>
 Contract loss (Gate 5 dims) : unchanged | <delta> - <intended? evidence>
+Requirement conformance (7) : OK | N/A | ❌ <quantifier / wording / stale test, path:line>
+Failure contract (8)        : OK | N/A | ❌ <promised failure that can escape, path:line>
+Operability (9)             : OK | N/A | ❌ <re-run, cleanup, duplication or multi-responsibility, path:line>
 ```
 
 ## Tests

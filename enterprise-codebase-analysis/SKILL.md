@@ -119,7 +119,7 @@ evidence label or an approval line. Detail and per-task table shapes:
 flow.** Design inputs while the diff is written, confirmed once at **Gate 6**,
 applied to an existing diff in Mode R. Depth follows blast radius, never a
 repository sweep for a small fix. Seven dimensions in full: `thinking/code-quality-gates.md`;
-the six checks a review always runs: `thinking/code-review-checks.md`.
+the nine checks a review always runs: `thinking/code-review-checks.md`.
 
 - **Reachability** - name the real caller at `path:line` and the business condition reaching the new code; a return value nobody reads validates nothing.
 - **Backward compatibility** - compare behaviour per data population (new record, old member, historical / imported data, existing caller, partial update). A rule tightened with no requirement behind it is forbidden (HARD RULE 12); a needed break is proposed with a migration or grace path, never done silently.
@@ -203,7 +203,7 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | Choosing analysis depth - the L1 / L2 / L3 tier, outward search order, early exit, escalation triggers, evidence labels, cost control | `thinking/risk-tiers.md` |
 | A change touches a **server-rendered page with client-side show / hide** - porting UI / logic onto a different base ("比照 X", "邏輯照舊、UI 照新"), adding or moving a form field, restyling controls, a page with several entry paths (normal / redirect / post-back) | `thinking/ui-visibility-and-port.md` |
 | **Gate 6** Self-Review - every Mode A implementation, after Gate 5 run 2 - and the write-time quality rules used from analysis onward | `thinking/code-quality-gates.md` |
-| The user asks for a **review** of an existing MR / branch / diff / commit range (Mode R) - procedure, then the six checks every review runs by default | `code-review.md` + `thinking/code-review-checks.md` |
+| The user asks for a **review** of an existing MR / branch / diff / commit range (Mode R) - procedure, then the nine checks every review runs by default | `code-review.md` + `thinking/code-review-checks.md` |
 | Mode A starts - step order, both approval gates | `workflow.md` |
 | Assembling the Mode A report - proposal shape, regression grade, approval verdict, manager summary, implementation handoff | `change-proposal.md` |
 | The affected flow (or a change under review) contains encoded literals - status codes, bit flags/masks, thresholds, limits, legacy codes | `thinking/encoded-values.md` |

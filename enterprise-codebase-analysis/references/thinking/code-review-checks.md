@@ -1,7 +1,7 @@
-# Review Checks - the six categories a review always runs
+# Review Checks - the nine categories a review always runs
 
 Loaded with `../code-review.md` (Mode R), and usable at Gate 6 when a change touches
-the same ground. These are **default** checks: a review runs all six without being
+the same ground. These are **default** checks: a review runs all nine without being
 asked for them, and without waiting for the user to name a category.
 
 **Every item is a question, not a verdict.** A check that cannot be answered from
@@ -143,3 +143,97 @@ Checked against the repository's **own** rule document and surrounding code
 - tests added or updated where the project requires them, and the project's own
   verification route when it has no automated suite (compile + documented manual
   calls) - report that route honestly rather than claiming tests exist.
+
+## 7. Requirement conformance - does the code do what the text says, word for word
+
+The requirement is the ticket **and** the MR description. A sentence in either is a
+commitment the diff must meet; checking only that the code is internally correct
+misses the commitments it silently leaves out.
+
+- **Quantifiers are scope.** Pull every "always / all / every / never / only /
+  at least" out of the requirement and enumerate what it covers: each branch of
+  the code, each caller, each data population, each output path. One branch left on
+  the old behaviour is an unmet requirement, not a design choice. Before reading
+  the fix, say which branches the sentence reaches.
+- **Fixed wording.** Any text, label or code value the requirement fixes is compared
+  against what the code emits and against the same wording where the repository
+  already shows it. Separate what the finding is about: the **rule** (which cases
+  get this output) from the **wording** (the characters). A requirement and an
+  existing screen that disagree on wording is a ❓ for the owner, not a verdict.
+- **Tests that encode the superseded behaviour.** When the requirement changes an
+  output, the old expectation must change in the same diff. A test still asserting
+  the old output means either the requirement is unmet or the test is stale; say
+  which. Never judge a diff green because its own tests pass if those tests were
+  not updated for the new rule.
+- **The MR description is also a requirement.** A behaviour it promises (a status
+  code, a fallback, "nothing is left half-written") is checked in §8, not assumed.
+
+## 8. Failure contract - the promised failure holds along the whole path
+
+For every failure behaviour the requirement, the MR description or the endpoint's
+own contract promises (a status code, a fallback, no partial output), trace it to
+the end instead of confirming that a guard exists.
+
+- **Guard coverage.** Find every `await`, I/O and dispose that runs *after* the
+  `try` / retry / timeout that is supposed to produce the promised result. A guard
+  around only the first call of a multi-step operation lets later steps escape as a
+  different status.
+- **Deferred or streamed responses.** Once a status line and headers are sent they
+  cannot change. Confirm the failure is decided **before the first byte**, or that
+  the client can detect truncation (declared length, checksum) and a partial body
+  is never presented as complete.
+- **A validation that does not validate.** Is the check a full one or a prefix
+  check? A decoder that returns normally on truncated or empty input, a header-only
+  check, a count without a content check. Show the check rejects truncated, empty
+  and corrupt input - by a test, or by the library's documented behaviour. Where
+  neither is available, it is a ❓, not a pass.
+- **Every exit path releases what it took**: temporary files, handles, locks, on
+  success, failure and cancellation. The caller giving up is not the source
+  failing and must not be reported or counted as one.
+
+## 9. Operability and maintainability of delivery assets
+
+Scheduled jobs, pipeline jobs, deployment manifests and scripts are code with
+callers and failure modes. They are reviewed with the same questions.
+
+- **Re-runnability.** For any job that creates a named resource: what name does a
+  retry, a second manual run or an overlapping run get? A name fixed per pipeline or
+  per day makes the second attempt fail permanently. Is there a guard against two
+  concurrent runs, and does the finished resource expire or get cleaned up?
+- **Honest exit.** The job's exit status reflects the real outcome; an outer
+  deadline is longer than the waits inside it; a failure inside a background step
+  is not swallowed by the script's own exit.
+- **Duplicated Code -> Shotgun Surgery.** The same logic block copied into several
+  per-environment files means every fix needs N edits and one will be missed.
+  Diff the copies first - claim duplication only when they are really the same.
+  The remedy is one shared script or template, with each file keeping only its
+  parameters and the call. Name the concrete cost ("a fix touches 4 files").
+- **Divergent Change.** One class or file with several independent reasons to
+  change (authentication, fetching, storage, integrity checking, content
+  negotiation, response writing). Count the reasons and name them. Raise it when
+  the diff grows a class past one clear responsibility, and propose the split along
+  the seams that already change for different reasons. A class with one reason to
+  change is not a finding, and a pre-existing large class the diff does not grow is
+  `PRE-EXISTING`, not a blocker.
+- Use the smell's established name in the finding so the reader can look it up, and
+  always attach the edit cost it causes - a name without a cost is taste.
+
+## Lights and labels for checks 7-9
+
+Severity still follows real impact (`../code-review.md` §5). These are the
+default placements; a repository's own review chapter may word them differently and
+its wording wins for that repository.
+
+| 燈號 | §7 Requirement conformance | §8 Failure contract | §9 Operability / maintainability |
+|---|---|---|---|
+| 🔴 建議修正 | an explicit requirement sentence is unmet on a path a user or data can reach (a branch the quantifier covers still behaves the old way) | a reachable failure produces a status or output that contradicts the promised one (a 500, or a 200 with a partial body) | a re-run or an overlapping run breaks the only delivery path or can overwrite published data |
+| 🟡 建議改善 | wording-only difference from the requirement; a test not updated for a changed rule | the promise holds, but one exit path leaks a resource, or cancellation is logged as a source failure | a retry fails on a non-critical path; the same logic duplicated in three or more files; a class grown past one responsibility with a concrete edit cost |
+| 🟢 小問題或備註 | text differs from a neighbouring screen and the requirement is silent | log wording or a missing metric on an already-correct failure path | duplicated in two places; a naming or tidiness point with no concrete cost |
+| ❓ 待確認 | the requirement is ambiguous, or it conflicts with an existing screen | a library's behaviour on bad input cannot be shown | whether the copies are really identical, or whether a cleanup exists in the platform |
+
+**類別標籤.** Prefix each finding's 原因／風險 cell with the category it belongs to,
+so the reader can filter: `[Spec]` for §1 business rules and §7-§8, `[Correctness]`
+for the rest of §1, §4 and §5, `[Security]` for §2, `[Performance]` for §3,
+`[Standards]` for §6 and §9. The label sits beside the three axes and replaces none
+of them.
+
