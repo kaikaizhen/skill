@@ -177,6 +177,12 @@ normal case · failure case · boundary case · `null` / empty / malformed ·
 each business-condition branch · **old-data compatibility** · the API error
 response · regression of the previously working path.
 
+A defect's regression test uses the real failing input and path, not an easier similar
+one, and asserts a relationship or invariant rather than a fragile snapshot or literal.
+Where two sides share a contract, the consumer's mock and the provider's check come
+from one contract source, and the provider is checked on its serialized shape (names,
+types, nullability, enums, large ids).
+
 Which tests to run, test preservation and the no-relevant-tests path stay in
 `../verification.md`. What this dimension adds is a reporting rule:
 
@@ -185,6 +191,10 @@ EXECUTED AND PASSING   - the command was run here; give it and the counts
 STATIC REVIEW ONLY     - reasoned from code, not executed
 NOT VERIFIED           - could not run here (DB / container / network / env) + why
 ```
+
+A performance claim ("faster", "fewer queries") needs a before / after taken with the
+same command and conditions, one change at a time, the delta beyond run-to-run noise;
+otherwise it is `NOT VERIFIED` and stated as expected, not measured.
 
 Every test claim carries one of these three labels. **Never describe a test that
 was not executed as passing**, and never let a green related-test run imply that

@@ -159,11 +159,19 @@ When a consumer cannot be reached, label it `UNKNOWN` or
 make the code dead.** Without evidence, never recommend removing the feature,
 dropping support, or returning a default value.
 
+**Before removing, loosening or bypassing an existing check, guard, retry, fallback,
+special-case branch or odd-looking code** (a cleanup and a refactor included), find why
+it exists: `git log` / blame on those lines, linked ticket or comment, tests that name
+it, callers. Record `Purpose: <found, and whether it still applies> | UNKNOWN`.
+`UNKNOWN` means it stays, or the removal becomes a question to the owner - never a
+silent deletion.
+
 ## 6. Solution Comparison and the Gate output
 
 Compare only real options - typically: reuse the existing design · extend the existing
 capability · add a separate, semantically explicit mechanism · change the API or data
-contract · another necessary alternative. **No fixed number of options is required**
+contract · another necessary alternative · **no code change** (existing config, a data
+fix, a process step) when evidence shows it already meets the need. **No fixed number of options is required**
 and a manufactured alternative is a defect (`../change-proposal.md` §4).
 
 Weigh them on:

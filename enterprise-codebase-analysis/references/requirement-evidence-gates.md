@@ -192,6 +192,10 @@ killed and realigns scope.
    belongs in the conversation, not the analysis.
 7. The test plan matches the final scope, and facts and root cause still cite
    evidence that survived this pass.
+8. Every load-bearing conclusion (a bug's root cause, an L3 recommended design) carries
+   its `Disproof tried` line (`thinking/scoped-scan.md` Stop Conditions); a
+   conclusion without one is demoted to CANDIDATE. Gate 4 checks the record, it does
+   not run the search.
 ```
 
 **Required output** - a short `## Consistency Pass` block: what was removed,

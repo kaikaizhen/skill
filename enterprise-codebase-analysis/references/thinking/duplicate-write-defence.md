@@ -68,6 +68,11 @@ at only one layer is recorded with the window it leaves open.
   look identical to a user are stored twice.
 - Idempotency means **running it again changes nothing** - verify that claim against
   the actual statement, not against the intent.
+- **A client-supplied idempotency key** is honoured only if it is derived from the
+  intent, never the attempt (stable across retries, distinct across intents); is
+  claimed atomically (the unique constraint is the mechanism); fails loudly when the
+  same key arrives with a different payload; and has a stated answer for a duplicate
+  that arrives while the first is still running (reject, or wait bounded).
 
 ## 4. The transaction layer
 

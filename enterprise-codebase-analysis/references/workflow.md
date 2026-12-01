@@ -136,7 +136,7 @@ root cause analysis: run `e2e-investigation.md`'s Phases 1-8 inside these steps 
 report on `templates/e2e-bug-report.md` instead of `templates/issue-analysis.md`
 (its §九 carries the change proposal). Same gates, same Approval Gate #1 before any
 fix. A green E2E signal is not a pass - the business result and the data decide.
-Never label a hypothesis `CONFIRMED`. Impact lists actual callers, shared
+Never label a hypothesis `CONFIRMED`. For a bug, also name sibling code with the same defect pattern (other entry paths, twin methods) as Out of scope findings, not fixes. Impact lists actual callers, shared
 services, other repositories, DB writes, cached values, indexed fields and jobs -
 not every theoretical consumer. In a multi-carrier domain say whether another
 active carrier needs a matching change, or why not, from Gate 2's identity cards
@@ -169,7 +169,7 @@ Implementation Strategy (§3a). Neither path adds a method, parameter or
 abstraction an existing seam already reaches (Gate 3's `Reuse`), nor a drive-by
 rename, upgrade or redesign outside the plan. Each finding is filed Required /
 Recommended refactor / Out of scope (`change-proposal.md` §3). A database structure change (`CREATE`/`ALTER TABLE`, column, type, key, index, constraint) also runs `thinking/table-design.md` and reports on `templates/table-review.md`. Test plan minimum:
-happy path, bug reproduction, regression, boundary - plus a case per
+happy path, bug reproduction (shown failing on the unfixed code), regression, boundary - plus a case per
 non-`unchanged` Gate 5 row, each side effect firing once on success and not on
 failure. A test needing a DB write goes through the DB Mutation Approval first.
 
@@ -177,7 +177,7 @@ failure. A test needing a DB write goes through the DB Mutation Approval first.
 
 **Gate 5 run 1** compares the **planned** change against the authoritative baseline (main / the authoritative branch as of the ticket's start - never the feature branch's previous commit) across the seven contract dimensions, after a Side-effect Discovery sweep of the mutation's success **and** failure paths. Every unintended delta is resolved in the plan, or carried to the approval gate as an explicit decision. Table, baseline rules, the six side-effect attributes and risk levels: `thinking/regression-validator.md`.
 
-**Gate 4** is then a recompute, not a rewrite or a rescan: superseded conclusions are **deleted**, not annotated; every plan item traces to a level-1 requirement; every blocker really blocks; every MISSING meets Gate 3's threshold. Output a short `## Consistency Pass`. Runs for analysis-only requests too (`requirement-evidence-gates.md`).
+**Gate 4** is then a recompute, not a rewrite or a rescan: superseded conclusions are **deleted**, not annotated; every plan item traces to a level-1 requirement; every blocker really blocks; every MISSING meets Gate 3's threshold; every load-bearing conclusion carries its `Disproof tried`. Output a short `## Consistency Pass`. Runs for analysis-only requests too (`requirement-evidence-gates.md`).
 
 **The report** is assembled per `change-proposal.md` (shape, regression grade, Manager Summary, Approval Recommendation, Implementation Handoff) from `templates/issue-analysis.md` + `templates/change-proposal.md` appended into one document - except on the escalated E2E / root-cause path (§12-13), which reports on `templates/e2e-bug-report.md` instead, its §九 carrying the proposal. A verdict recommends; it never self-approves.
 

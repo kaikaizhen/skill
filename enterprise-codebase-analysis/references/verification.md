@@ -89,6 +89,8 @@ PRE-EXISTING FAILURE   <test>   fails at baseline <ref> too - not caused by this
 
 and carry on. Only a test that passes at the baseline and fails now blocks the work. Never "fix" an unrelated broken test inside this ticket, and never delete, skip or weaken one to make the run green (HARD RULE 11) - if an unrelated failure makes the related set unrunnable, say so and let the user decide.
 
+A test that fails because the ticket **intentionally changes** the behaviour it asserts is updated to the new requirement, not left red and not counted as weakening: the plan names the test, the old and new assertion and the ticket line behind it, and Approval Gate #1 covers it. A failure with no requirement line behind it is a regression.
+
 "改 A 壞 B" is caught by items 2 and 3 of the related set, which is why they are derived from the impact analysis rather than guessed.
 
 ### When no existing tests cover it

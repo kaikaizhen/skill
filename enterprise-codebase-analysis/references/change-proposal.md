@@ -139,6 +139,7 @@ Reason:                    <one or two lines>
 Implementation Confidence: High | Medium | Low
 Estimated Blast Radius:    Small | Medium | Large
 Production Risk:           Low | Medium | High
+Recovery:                  R1 | R2 <repair> | R3 <what is lost> · Detect: <signal> | none
 Human Decisions Required:  None | <list>
 Agent Can Implement:       Yes | Yes after clarification | No
 ```
@@ -153,6 +154,8 @@ Verdict criteria - **all** conditions must hold for `APPROVE`:
 - the change scope is bounded and named;
 - the production contract can be preserved (no unresolved HIGH Gate 5 row);
 - a validation plan exists;
+- the way back is stated (`thinking/failure-modes.md` F): an R3 change is a named
+  human decision, never a default;
 - no unresolved high-risk business decision.
 
 | Verdict | Use when |

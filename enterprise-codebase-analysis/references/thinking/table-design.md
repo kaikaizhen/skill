@@ -230,7 +230,9 @@ DEFAULT** · source and backup tables having different constraints · old stored
 procedures referencing a removed column · locking, transaction-log growth and
 conversion time on a large data change · whether a **compatible version must ship
 first and the column be dropped in a later phase** (usually: stop the code depending
-on it -> update SPs and views -> drop the column last).
+on it -> update SPs and views -> drop the column last). A schema change and a data
+backfill are separate scripts, and a script already applied in any environment is never
+edited - a correction is a new script.
 
 State the conclusion as a recommended deployment order plus the list of objects that
 must ship together, and carry it into the review's recommendations or open decisions.

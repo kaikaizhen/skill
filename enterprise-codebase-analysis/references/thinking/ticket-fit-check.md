@@ -27,6 +27,7 @@ lines. Report a line only when a check below **fails with evidence**:
 | Cross-layer parity | would front end, back end, DB, APP and preview all apply the same rule? | the web validates, the APP cannot; the page restricts, the profile page does not |
 | Dependency / contract | does it need something outside this repository's control? | an external system, a planner decision, a release order between two tickets |
 | Compatibility | what happens to existing data and old clients? | stored values that the new rule rejects |
+| Code is not the requirement | does a "keep as is" or a finding treat today's code as the business rule? | a limit, retention period, price or compliance rule that only the code states is `UNKNOWN`, asked of its owner - never presented as required |
 
 A **non-code** problem (a missing definition, an unclear wording, a decision nobody
 made) is raised exactly like a code problem: it is a finding, with an owner.

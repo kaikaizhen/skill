@@ -16,7 +16,7 @@ Answer each category with the actual behaviour at `path:line`, or `UNKNOWN`.
 |---|---|
 | L1 | one line in the plan: `Failure modes: unchanged - <why nothing can fail differently>` |
 | L2 | one row per category that applies; the rest `N/A - <reason>` |
-| L3 | all five categories, with the disagreeing-states table of C |
+| L3 | all five categories, with the disagreeing-states table of C, plus F |
 
 A category is skipped only with a stated reason. Silence is not an answer.
 
@@ -75,6 +75,11 @@ whose fields do not fit the target schema or rule, **a delete that fails**.
   who wins, can both run at once (lock, `Forbid` concurrency)?
 - A queued retry arriving after the source changed again: stale payload over fresh data.
 - Order across items of one entity (update before create, delete before update).
+- **Later step undoing an earlier one** inside one flow (a callee's side effect, a
+  reset, a default, a handler): trace the final state, not each step's own result.
+- An **inbound external event** (webhook, message) can arrive twice, late or out of
+  order, from an unverified sender: authenticate it before trusting any field, and key
+  handling on its event id or version.
 
 ## D. Configuration, deployment and scope
 
@@ -97,6 +102,34 @@ whose fields do not fit the target schema or rule, **a delete that fails**.
 - Metrics distinguish "queued", "processed", "failed", "retrying"; a counter that
   resets on restart is stated as such.
 
+## F. Reversibility, detection and pre-mortem
+
+A-E ask what the code does when a step fails. F asks what happens when the code runs
+exactly as written and **the change itself is wrong in production**. Runs for L3, and
+for L2 when the change writes shared or persistent data, publishes a contract or
+message, calls another system or alters configuration. L1 states `Recovery: code revert only`.
+
+```
+Reversibility  R1 revert the code, nothing is left behind
+               R2 revert + a data repair (script, re-run, re-sync) - name it
+               R3 cannot be undone: deleted / overwritten data, a sent message,
+                  a published contract, a migration that drops information
+Coexistence    while old and new code or data run together (rolling deploy, an old
+               client, a queued old payload) is every state valid?
+Detection      the observable signal that shows it is wrong (log, count, query, user
+               report), who sees it, how soon; `none` is a stated gap
+Pre-mortem     assume it failed a month after release: the <=3 most likely causes,
+               each with the guard that already covers it, or `GAP`
+```
+
+- **R3 is a decision, not a default**: it reaches the user as a named decision with its
+  mitigation (backup, grace period, two releases) before Approval Gate #1.
+- Prefer the shape that keeps the way back open: add before remove, write the new
+  beside the old, switch, remove last. Use the repository's existing mechanism for it;
+  never invent a flag or framework, state the gap instead.
+- A pre-mortem cause is listed only when evidence makes it plausible - never fill three
+  slots. Each `GAP` becomes a plan item or an open decision (HARD RULE 12).
+
 ## Using it
 
 - **While designing** (every Mode A plan): the `Failure modes` entry of the proposal's
@@ -107,7 +140,8 @@ whose fields do not fit the target schema or rule, **a delete that fails**.
 - **In review** (`code-review-checks.md` §5): a delete / update path with no answer to B
   is at least 🟡 建議改善; a path where a stale record is served to users is 🔴 建議修正.
   A failure path that meets none of the three goals (silent, unrepairable, blocks the
-  rest) is 🟡 at least; one that also loses data is 🔴.
+  rest) is 🟡 at least; one that also loses data is 🔴. An R3 change with no stated
+  mitigation or detection is 🟡 at least.
 - **In E2E investigation**: "success on screen, wrong data later" is usually B or C;
   list the combination table first.
 - Failure handling that is out of the ticket's scope is raised as a question

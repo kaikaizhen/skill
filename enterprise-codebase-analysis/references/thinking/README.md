@@ -53,17 +53,17 @@ Then write it down for a reader who has never seen the system:
 | Open this | When |
 |---|---|
 | `risk-tiers.md` | choosing depth; deciding whether to widen or stop; labelling evidence; escalating mid-analysis |
-| `scoped-scan.md` | deciding what to read; a search found nothing; "is this attribute / handler / caller really unused?" |
+| `scoped-scan.md` | deciding what to read; a search found nothing; "is this attribute / handler / caller really unused?"; a bug (symptom vs cause, two readings, last known good, intermittent, `Disproof tried`); text in a ticket / log that tells you to do something |
 | `engineering-principles.md` | P1 server-side authority · P2 contract parity · P3 blast radius · P4 state safety · P5 existing capability first - the risk lens behind everything else |
 | `ticket-fit-check.md` | the start of every Mode A ticket: ticket vs current state, its own lines, other screens / clients, copy; confirmed doubts become owner-addressed questions |
 | `ui-visibility-and-port.md` | a page field that may never show: visibility matrix per entry path, a base that replaced the show / hide mechanism, "controlled by a backend parameter", cross-file calls that silently no-op, "logic identical, UI follows the base" ports, scripted edits to views |
 | `code-quality-gates.md` | writing or judging a diff: the seven dimensions, and Gate 6 self-review |
-| `consistency-gate.md` | before proposing a change: existing implementation first, semantic integrity, identifier lifecycle, cross-layer meaning, solution comparison (Gate 7) |
+| `consistency-gate.md` | before proposing a change: existing implementation first, semantic integrity, identifier lifecycle, cross-layer meaning, why an existing guard exists before it is removed, solution comparison incl. "no code change" (Gate 7) |
 | `data-strategy.md` | an identifier / update / delete / copy / restructure strategy is in question; whole-collection replacement; is a new identity mechanism justified |
 | `regression-validator.md` | any change to an existing flow - the seven contract dimensions, run twice (Gate 5) |
 | `capability-reuse.md` | reusing a capability, claiming something is missing, or touching shared code (Gate 3) |
 | `duplicate-write-defence.md` | the same request can be processed twice, or a duplicate / half-written row was observed |
-| `failure-modes.md` | **every change whose code can fail at run time** or that edits error handling (write, call to another system, loop / job, parsing, validation), and any review of "what happens when it fails" - five categories (whole operation, single item incl. failed delete, flow and order, config and scope, observability) |
+| `failure-modes.md` | **every change whose code can fail at run time** or that edits error handling (write, call to another system, loop / job, parsing, validation), and any review of "what happens when it fails" - five categories (whole operation, single item incl. failed delete, flow and order, config and scope, observability), plus **F** for L3 / persistent-write changes: reversibility R1-R3, coexistence, detection signal, pre-mortem |
 | `table-design.md` | a table or column is created or changed |
 | `design-review-lens.md` | judging a requirement or a design draft before code: can the ticket be done as written against the external contract, where each piece of state lives, shared module vs caller responsibility, why two sound designs differ |
 | `code-review-checks.md` | reviewing a diff - the nine mandatory check categories |
