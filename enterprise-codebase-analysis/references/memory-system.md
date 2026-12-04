@@ -30,6 +30,7 @@ memory/
 │                  overview.md  database.md  routing.md  dependencies.md
 │                  patterns.md  business-rules.md
 │                  <domain>.md   (optional, only after a split - operations §16)
+│                  nodes.md  <- node registry (knowledge-relations.md); grep, never whole
 ├── unknowns.md
 └── corrections.md
 ```
@@ -198,6 +199,8 @@ observation, not a trust level - write `NOT FOUND (this search scope)` in
 ---
 
 ## 6. Memory Entry Format
+
+A `## Relations` table row is the compact form of this entry (`knowledge-relations.md` §3).
 
 ```
 ## [Topic]

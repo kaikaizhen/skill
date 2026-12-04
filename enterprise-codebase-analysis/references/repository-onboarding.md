@@ -20,6 +20,26 @@ Never ask for an issue number, acceptance criteria, or approval to implement.
 
 ---
 
+## Workspace Initialisation
+
+`<skill>/workspace/PROFILE.md` absent = **uninitialised** (a new installation or a new
+organization). Say so once and offer to initialise; other requests proceed from
+current evidence, write no memory, and do not look for older memory elsewhere.
+
+With the user's yes:
+
+1. Confirm `workspace/PROFILE.md` would be ignored by version control; if not, stop.
+2. Create it from `workspace/PROFILE.example.md`; ask only for the organization name
+   and the namespace / marker that identifies its code.
+3. Ensure `workspace/memory/{global,shared,repositories}/` and `workspace/references/`;
+   create `unknowns.md` and `corrections.md` in `workspace/memory/` from `templates/`.
+4. Continue with the normal phases below for the first repository.
+
+Nothing in the engine is edited, and no content is copied from another workspace.
+`shared/nodes.md` is created with the first relation (`knowledge-relations.md` §2).
+
+---
+
 ## Repository Kind (decide before Phase 2)
 
 Not every repository serves requests. Decide from evidence, before choosing a
@@ -28,14 +48,14 @@ memory template or interpreting "endpoint":
 ```
 Service        has routes/controllers that ANSWER inbound requests - a web
                framework, DB access owned by this repo, a deployable API/app.
-               -> templates/workspace/memory/repositories/_REPO_TEMPLATE/
+               -> templates/memory/repositories/_REPO_TEMPLATE/
 
 Caller /       exists to CALL another system, not to serve one - load/perf test
 Tooling        scripts (k6, JMeter, Gatling), an integration/E2E test suite
                against a deployed target, a data pipeline or one-off migration
                tool, a CLI. No inbound route to document; "endpoint inventory"
                means the TARGET system's endpoints, not this repo's own.
-               -> templates/workspace/memory/repositories/_LOAD_TEST_TEMPLATE/
+               -> templates/memory/repositories/_LOAD_TEST_TEMPLATE/
                (generic enough for any caller/tooling repo, not k6-specific)
 ```
 
@@ -189,7 +209,7 @@ code / dependencies / the target system):
 | `patterns.md` | established coding conventions: API shape, auth, service / repository / cache / external-call patterns, error handling, config, naming, logging, tests, branch / commit convention, reference implementations |
 | `routing.md` | connection factory, shard selection, connection-string **key names** |
 | `database.md` | DBs / tables touched, read / write paths, table sharding, DB code dictionaries |
-| `dependencies.md` | upstream callers, downstream services, shared libraries |
+| `dependencies.md` | upstream callers, downstream services, shared libraries, `## Relations` rows the phases found evidence for (`knowledge-relations.md`) |
 | `business-rules.md` | non-obvious rules future tickets would otherwise re-derive |
 
 **Caller / Tooling** (e.g. a k6 load-testing project) - from `_LOAD_TEST_TEMPLATE/`:
@@ -201,6 +221,9 @@ code / dependencies / the target system):
 | `targets.md` | target base URL per environment, target endpoints exercised (method + path + business meaning), auth/session mechanism used against the target |
 | `test-data.md` | data files, how each is generated or maintained (a checked-in generator script, or manual), ratio/distribution parameters that encode test intent, and a caution note (not the values) for any file holding live-looking secrets |
 | `business-rules.md` | test-design rules future scenarios would otherwise re-derive (why a ratio, why an extreme scenario exists, what a stat output is supposed to mean) |
+
+A caller / tooling repository gets a `dependencies.md` (same service template) with its
+first relation row.
 
 Global / shared memory: targeted edits only (glossary terms, domain entry,
 repository-specific notes). Do not promote repository findings to shared / global

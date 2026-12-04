@@ -165,6 +165,7 @@ NONE
 <!-- or targeted edits:
 UPDATE   repositories/ServiceA/routing.md   (PartitionedDb shard section)
 PROMOTE  shared/shard-routing.md             INFERRED -> CONFIRMED
+RELATION repositories/ServiceA/dependencies.md  `repo:ServiceA` CALLS `repo:ServiceB`
 -->
 
 Skill Documents:

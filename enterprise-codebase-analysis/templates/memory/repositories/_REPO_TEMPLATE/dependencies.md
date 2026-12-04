@@ -35,3 +35,12 @@ Evidence:
 
 Last Verified:
 YYYY-MM-DD
+
+## Relations
+
+<!-- Cross-repository / cross-system edges only; node IDs only, locations live in
+     shared/nodes.md. Verbs: CALLS READS WRITES TRIGGERS REPLICATES_TO.
+     Rules: references/knowledge-relations.md -->
+
+| Source | Verb | Target | Env | Status | Evidence | Last Verified |
+|---|---|---|---|---|---|---|

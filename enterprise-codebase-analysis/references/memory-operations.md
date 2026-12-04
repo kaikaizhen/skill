@@ -96,10 +96,11 @@ points or legacy hazards change. Prefer the narrower file (`patterns.md`,
 | `CORRECT` | An existing fact was wrong or incomplete |
 | `PROMOTE` | `INFERRED -> CONFIRMED`, or repository -> shared, with evidence |
 | `DEMOTE` | `CONFIRMED -> INFERRED / OUTDATED` because the code changed |
+| `RELATION` | A relation row or node is added, repointed or demoted (`knowledge-relations.md` §3-§5) |
 | `NO CHANGE` | Nothing reusable was learned - **do not touch memory** |
 
 Report the delta at Approval Gate #2 as a list of file + section, never as a
-regenerated file.
+regenerated file. Mode C, Mode R and analysis-only requests only propose it.
 
 ### Companion-source evidence delta
 
