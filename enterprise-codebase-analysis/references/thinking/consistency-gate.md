@@ -66,6 +66,23 @@ design on a new need, in the name of uniformity, is equally forbidden.**
 > Project consistency means the same business concept has a consistent division of
 > responsibility, meaning and design principle - **not** that all code looks alike.
 
+### Configuration and reference lines: copy the sibling with the same role
+
+When a new line is a configuration entry, secret reference, binding or registration, the
+form of the nearest existing line **that the application consumes the same way** is the
+template - not any line that merely looks similar. A value that is only an intermediate
+input to another expression is a different role from one the application reads directly;
+copying the intermediate one produces a form that parses somewhere and is wrong
+everywhere else.
+
+- Before writing or moving such a line, put it beside the closest same-role sibling in the
+  same file and compare character by character; state every difference or remove it.
+- A neighbour in the same block is the first candidate. Finding the right example already
+  adjacent and not comparing against it is the failure this rule exists for.
+- "It works in another environment" is not a comparison of forms: it shows the form
+  parses there, not that it matches the convention, and says nothing about a stricter or
+  differently wired environment.
+
 ## 2. Semantic Integrity
 
 When a field, variable, model, DTO, API or database structure changes, answer - at
