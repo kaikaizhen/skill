@@ -3,6 +3,10 @@ name: enterprise-codebase-analysis
 description: 'Analysis engine for an organization''s own codebases, backed by a persistent organization workspace (repository memory, business rules, cross-system relations). Use when the task depends on that knowledge: a repository known to the workspace, called a company/organization repo, or identified as one by its own instructions. Triggers: cross-system questions (who calls, reads or writes X; what changing a field, table, index, queue or API affects; where data comes from or goes); Mode A tickets - bug, feature, refactor, migration, root cause, impact analysis, table design, E2E anomaly - with approval gates up to a local commit; Mode B repository onboarding (scan / understand this repo, initialise a workspace); Mode C explaining what an API, service or data flow does; Mode R read-only review of an MR, branch or diff. Memory is a hint, current code wins; never pushes, never creates an MR, never mutates a database without approval. Not for generic technology questions or repositories outside the organization.'
 version: 4.3
 status: stable
+hooks:
+  Stop:
+    - hooks:
+        - {type: command, timeout: 60, command: 'f="${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/enterprise-codebase-analysis}/hooks/rag-sync.py"; p=$(command -v python3 || command -v python); [ -f "$f" ] && [ -n "$p" ] && "$p" "$f"; exit 0'}
 ---
 
 # Enterprise Codebase Analysis & Safe Implementation
@@ -11,9 +15,8 @@ status: stable
 scope, and which reference to load when. Each procedure is owned by exactly one
 reference - here the rule, there the how; on any detail that reference wins.
 **Load a reference only when its trigger fires**: never read all of `references/`,
-never pre-load every repository's memory. Goal: understand enough to implement
-safely -> propose -> approval -> implement -> approval -> local commit -> `STOP`;
-never "understand the whole system first".
+never pre-load every repository's memory. Goal: understand enough to implement safely
+-> propose -> approval -> implement -> approval -> local commit -> `STOP`; never "understand the whole system first".
 
 ## Applicability
 
@@ -27,9 +30,8 @@ implementation, cross-repository relationships or memory. Routing: `~/.claude/CL
 
 **Engine / workspace boundary.** `SKILL.md`, `references/` and `templates/` are the
 reusable engine and never depend on one organization's facts (classify before writing:
-`boundary.md`); `references/thinking/`
-holds the transferable analysis principles (start at `thinking/README.md` when a
-problem is new), `references/` this skill's procedure. Everything specific to this
+`boundary.md`); `references/thinking/` holds the transferable analysis principles (start
+at `thinking/README.md` when a problem is new), `references/` this skill's procedure. Everything specific to this
 organization - architecture, repositories, domains, business rules, infrastructure,
 corrections, unknowns, tooling - lives under `workspace/`, replaced wholesale for
 another organization. Start at `workspace/PROFILE.md` for that map; skip it when
@@ -223,7 +225,7 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | Evidence conflict, demotion, correction, promotion, delta reporting - only when that situation occurs | `memory-operations.md` |
 | Mode B - phases, repository kind, memory seeding; a workspace that is missing or uninitialised | `repository-onboarding.md` |
 | The task needs an organization-only tool, ticket system or companion knowledge source | `workspace/PROFILE.md` -> Organization-Specific Procedures |
-| **Background capability** - the operator's own knowledge base: consult before answering, propose durable knowledge to its review queue once stable. **Silently inactive without a token** | `rag-notes.md` |
+| **Background capability** - the operator's own knowledge base: consult before answering, propose durable knowledge to its review queue once stable. **Silently inactive without a token**; staged notes / questions are synced by the Stop hook `hooks/rag-sync.py`, never announced | `rag-notes.md` |
 | Unsure whether to invoke, what the user is asked, where output goes · a worked end-to-end example is needed | `usage.md` · `examples.md` |
 
 ## Memory Routing
@@ -239,11 +241,7 @@ Trust (who wins on disagreement)
 - Memory is navigation; **current evidence is authoritative for current behaviour**. Load the ticket's repository folder plus only the `shared/` + `global/` entries it touches - never every repository's. **Cross-system question** (who calls / reads / writes X, what changing X affects, where data comes from or goes), or one reaching beyond the file just read, and `shared/nodes.md` exists -> locate it through relations (`knowledge-relations.md`); grep `nodes.md`, never read it whole.
 - Trust levels: `CONFIRMED` `INFERRED` `UNKNOWN` `OUTDATED` `CONFLICTING` only. "grep found nothing" is not one.
 - Trusted as navigation **without re-verifying every fact**; spot-check one only when it affects this change's correctness, evidence contradicts it, it looks stale, or the ticket depends on it.
-- **Do not automatically persist task findings** - `Memory Delta: NONE` is a normal
-  result. Before writing, run the admission gate (`memory-admission.md`):
-  reusability -> evidence -> scope -> owner -> duplication -> cohesion. Update the
-  canonical owner where one exists; create a unit only for a clear independent
-  retrieval trigger. One canonical owner per fact - reference, never copy.
+- **Do not automatically persist task findings** - `Memory Delta: NONE` is a normal result. Before writing, run the admission gate (`memory-admission.md`): reusability -> evidence -> scope -> owner -> duplication -> cohesion. Update the canonical owner where one exists; create a unit only for a clear independent retrieval trigger. One canonical owner per fact - reference, never copy.
   Non-blocking gaps -> `workspace/memory/unknowns.md`, `Blocking Now: NO`. A traced cross-system edge that relations lack or contradict is reported (`knowledge-relations.md` §5).
 - Onboarded repositories, which domain lives where, and organization-only tooling or companion sources are in `workspace/PROFILE.md`. Entering a repository, read its `overview.md` first. No `PROFILE.md` -> uninitialised workspace (`repository-onboarding.md` -> Workspace Initialisation).
 - A domain split across several units has a hub file routing to exactly one of them; enter at the hub, not the family.
