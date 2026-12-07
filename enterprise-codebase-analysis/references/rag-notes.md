@@ -107,19 +107,41 @@ curl -s -X POST "https://rag.name404.com/api/v1/Knowledge/search" \
 的 `hooks:`）自己在背景送出。Hook 靜默，不輸出任何東西；結果只記在 `sent.log` / `errors.log`
 （不含內容與權杖）。沒有權杖或沒有檔案，Hook 什麼都不做。
 
+**權杖權限**（建立權杖時勾選，權杖名稱不影響能不能用）：`knowledge.search` 搜尋；`question.read` 列正式 Q&A；`inbox.read` 讀 Q&A Draft（只讀）；
+`inbox.write` 放進／更新／撤回 Q&A Draft（含讀取）；`note.read` 讀正式版筆記與版本歷史（`GET /Note/{id}/revisions`）；`note.draft.read` 另外讀筆記 Draft（搭配 `note.read`）；`note.write` 寫筆記 Draft（含讀取 Draft）。
+Hook 需要 `knowledge.search`、`note.read`、`note.write`、`inbox.write`（沒有 Draft 讀取權限的權杖，筆記清單看不到 Draft 與只有 Draft 的新筆記）；任何權限都不能套用 Draft、刪除筆記或還原版本。
+
 | 動作 | 放什麼檔 | Hook 呼叫 |
 |---|---|---|
-| 新增／更新筆記 | `notes/<名稱>.md`：檔頭 `sourceKey`（固定識別，必填）、`title`、`tags`、`folder` + Markdown | `PUT /Note/by-source` |
-| 新增／更新暫存問題 | `qa/<名稱>.json`：`{"question","answer","sourceRef","noteSourceKey"}`（或陣列） | `PUT /Inbox/by-source` |
-| 撤回 | `delete/<名稱>.json`：`[{"qa":"<sourceRef>"},{"note":"<sourceKey>"}]` | `DELETE /Inbox/by-source`、`DELETE /Note/by-source/pending` |
+| 新增筆記 | `notes/<名稱>.md`：檔頭 `sourceKey`（必填）、`title`、`tags`、`folder` + Markdown（**不帶** baseRevision）。**不會直接成為正式筆記**：先進筆記暫存區（revision 0、不出現在主清單），使用者套用後才是第 1 版 | `PUT /Note/by-source` |
+| 更新筆記 | 同上，再加 `baseRevision: <state 裡讀到的 revision>`（**必填**；還在暫存的新筆記是 `0`） | `PUT /Note/by-source` |
+| 新增暫存問題 | `qa/<名稱>.json`：`{"question","answer","sourceRef","noteSourceKey"}`（或陣列；**不帶** baseVersion） | `PUT /Inbox/by-source` |
+| 更新暫存問題 | 同上，再加 `"baseVersion":"<state 裡讀到的 version>"`（**必填**） | `PUT /Inbox/by-source` |
+| 撤回 | `delete/<名稱>.json`：`[{"qa":"<sourceRef>","version":"<讀到的 version>"},{"note":"<sourceKey>"}]` | `DELETE /Inbox/by-source`、`DELETE /Note/by-source/pending` |
 
-- **更新**＝用同一個 `sourceKey` / `sourceRef` 再放一次；筆記只有**一份**暫存版本，使用者儲存或
-  套用前一直被覆寫，不會越積越多。新筆記第一次會直接建立（版本 1）。
-- `noteSourceKey`：這題問題是從哪篇筆記整理的；筆記頁會看到它。
-- 撤回只動**自己（同一把權杖）**送的暫存版本／待審問題。**不能刪除筆記本身**，也不會動使用者已
-  審查（接受／退回）的項目——這些 Hook 會略過，不重試。
-- 內容疑似含機密（金鑰、權杖、密碼指派、連線字串）的檔案不送，移到 `blocked/`。
-- 正式知識庫仍由使用者在網站審查寫入；不得繞過暫存區。
+- 筆記只有**一份**暫存版本，使用者儲存或套用前一直被覆寫。問題同理，一律先進暫存區，接受後才進知識庫。`noteSourceKey`：這題整理自哪篇筆記（指向還在暫存的新筆記也可以）。
+- 撤回只動**自動更新放進來**的暫存版本／待審問題（任何有效的權杖都可以，**不綁權杖名稱**）。**不能刪除已有正式版的筆記**（還在暫存的新筆記，撤回就是整篇移除）；使用者已審查（接受／退回）的項目 Hook 會略過，不重試。
+- 內容疑似含機密（金鑰、權杖、密碼指派、連線字串）的檔案不送，移到 `blocked/`。正式知識庫仍由使用者在網站審查寫入。
+
+### 版本一致性（網站被人工改過，就不能用舊版本當基準）
+
+核心判斷在 **RAG 伺服器**（不靠提示詞）：更新既有筆記／題目必須帶讀到的基準版本；網站上已被人工更新（正式版號、題目 version 已前進）、
+已被刪除，或暫存版本已被使用者／其他來源改過，伺服器一律回 409，不覆蓋。Hook 只是帶上基準並遵守回應。
+
+1. **改檔案之前先取最新**：使用者的意圖是更新／整理既有筆記或暫存問題，且有權杖（`--enabled`），先靜默執行
+   `python3 "<skill>/hooks/rag-sync.py" --pull [sourceKey ...]`，再讀 `workspace/rag-outbox/state/`：
+   `notes-index.json`（所有筆記的 revision、有沒有暫存）、`notes/*.json`（有暫存或指定的筆記：正式內容、revision、暫存版本與來源）、
+   `qa-pending.json`（自己建立仍待審的題目與 version）。
+2. **以最新為基準修改**：基準＝state 裡的 `revision`／`version`；內容以「暫存版本（若有）否則正式內容」為底。
+   暫存版本來源是 `web`（使用者自己改的）時**不要寫**，等使用者處理。
+3. **衝突**：檔案被移到 `conflict/<日期>/`，旁邊有 `*.reason.json`，`state/` 已刷新為網站最新。
+   下一輪讀最新內容與自己的版本，合併後用新的基準寫新檔；不要原樣重送。
+4. 沒有 state（還沒取過）就不要猜基準：先 `--pull`。
+   想參考舊版內容（像 git log）：`python3 "<skill>/hooks/rag-sync.py" --history <sourceKey> [版號 ...]`，寫到 `state/history/`（版本清單與指定版號的內容，需要 `note.read`）；只能看與合併，還原只有使用者在網站上能做。
+5. **換新電腦／本機 workspace 不見**：設好任何有效的權杖後執行 `--pull --all`，會重建 `state/`（所有有 sourceKey 的筆記全文、
+   自動更新放進來的待審題目）。**不需要同名權杖**：權杖名稱只是標示來源，驗證只看權杖有效且有權限；之前別的權杖寫的暫存，
+   換電腦後的權杖一樣讀得到、能接著更新或撤回。受保護的只有**使用者在網站自己改過**的內容（暫存來源 `web`、題目 version 已前進）。
+   尚未送出的 outbox 檔案與 `sent/`、`conflict/` 紀錄不在網站上，找不回來。
 
 ## 四、自動整理知識規則
 ### 適合保存
