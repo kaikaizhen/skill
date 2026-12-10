@@ -66,7 +66,8 @@ Then write it down for a reader who has never seen the system:
 | `failure-modes.md` | **every change whose code can fail at run time** or that edits error handling (write, call to another system, loop / job, parsing, validation), and any review of "what happens when it fails" - five categories (whole operation, single item incl. failed delete, flow and order, config and scope, observability), plus **F** for L3 / persistent-write changes: reversibility R1-R3, coexistence, detection signal, pre-mortem |
 | `table-design.md` | a table or column is created or changed |
 | `design-review-lens.md` | judging a requirement or a design draft before code: can the ticket be done as written against the external contract, where each piece of state lives, shared module vs caller responsibility, why two sound designs differ |
-| `code-review-checks.md` | reviewing a diff - the nine mandatory check categories |
+| `code-review-checks.md` | reviewing a diff - mandatory check categories 1-9 |
+| `code-smells.md` | reviewing a diff - mandatory check 10, code smells |
 | `encoded-values.md` | status codes, bit flags / masks, thresholds, limits, legacy codes |
 | `explanation-standard.md` | writing any reply or report - shape, tables, clarity |
 

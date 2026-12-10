@@ -6,15 +6,18 @@ request, a branch, a diff, a commit range, "幫我 review 這個 MR", "這段改
 If the user then asks for the fixes, that is a new Mode A ticket with its own
 Approval Gate #1.
 
+**Who runs this procedure:** only the independent reviewer agent of `review-isolation.md`,
+never the session that received the request.
+
 **The full review is the default.** Every trigger - a local `git diff`, a branch
 comparison, a GitLab / GitHub merge request, a named commit range, a pasted diff -
-runs the call-path trace (§2.5) and all nine check categories
-(`thinking/code-review-checks.md`) without being asked, and without waiting for the user to
+runs the call-path trace (§2.5) and all ten check categories
+(`thinking/code-review-checks.md`, `thinking/code-smells.md`) without being asked, and without waiting for the user to
 name a category. Reviewing only the correctness of the diff's own lines is not a
 review: **the question is what this change does to the real execution path and to
 the existing callers.**
 
-Mode R reuses: quality dimensions and severity ladder `thinking/code-quality-gates.md`, the nine checks `thinking/code-review-checks.md`, failure states `thinking/failure-modes.md`, contract loss `thinking/regression-validator.md`, reuse and negative evidence `thinking/capability-reuse.md`, reply shape `thinking/explanation-standard.md`. No gate paperwork (Gates 1-5) and no branch, commit, build-to-complete or memory write.
+Mode R reuses: quality dimensions and severity ladder `thinking/code-quality-gates.md`, the ten checks `thinking/code-review-checks.md` + `thinking/code-smells.md`, failure states `thinking/failure-modes.md`, contract loss `thinking/regression-validator.md`, reuse and negative evidence `thinking/capability-reuse.md`, reply shape `thinking/explanation-standard.md`. No gate paperwork (Gates 1-5) and no branch, commit, build-to-complete or memory write.
 
 **Division of authority - there is no single company-wide review document.**
 
@@ -117,7 +120,7 @@ change, and the review says plainly that the two decisions are separate.
 
 ## 4. What to look for, in priority order
 
-All nine categories of `thinking/code-review-checks.md` run by default - correctness,
+All ten categories (`thinking/code-review-checks.md`, `thinking/code-smells.md`) run by default - correctness,
 security, performance / I/O, asynchrony and transactions, exception handling and
 partial success, project convention, requirement conformance, failure contract,
 operability / maintainability of delivery assets. They are *reported* in impact order:

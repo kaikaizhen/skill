@@ -1,7 +1,7 @@
-# Review Checks - the nine categories a review always runs
+# Review Checks - checks 1-9 of the ten a review always runs (10: `code-smells.md`)
 
 Loaded with `../code-review.md` (Mode R), and usable at Gate 6 when a change touches
-the same ground. These are **default** checks: a review runs all nine without being
+the same ground. These are **default** checks: a review runs all of them without being
 asked for them, and without waiting for the user to name a category.
 
 **Every item is a question, not a verdict.** A check that cannot be answered from
