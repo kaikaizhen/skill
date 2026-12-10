@@ -46,6 +46,7 @@ RAG 暫存區背景同步 Hook（Claude Code 的 Stop 事件）。
 """
 import datetime
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -118,8 +119,27 @@ def read_token():
         return ""
 
 
+IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\w|\.\d)")
+VERSION_PREFIX = re.compile(r"(?i)(version|版本)\s*[=:：]?\s*\Z")
+
+
+def has_public_ip(text):
+    """對外的固定 IP 不能送；內網、loopback、link-local、文件保留網段可以。前面標明是版本號的四段數字不算"""
+    for m in IPV4.finditer(text):
+        try:
+            ip = ipaddress.ip_address(m.group())
+        except ValueError:
+            continue
+        if ip.is_global and not ip.is_multicast and not VERSION_PREFIX.search(text[max(0, m.start() - 12):m.start()]):
+            return True
+    return False
+
+
 def secret_labels(*texts):
-    return [label for label, pattern in SECRET_PATTERNS if any(pattern.search(t or "") for t in texts)]
+    labels = [label for label, pattern in SECRET_PATTERNS if any(pattern.search(t or "") for t in texts)]
+    if any(has_public_ip(t or "") for t in texts):
+        labels.append("public-ip")
+    return labels
 
 
 class Api:
