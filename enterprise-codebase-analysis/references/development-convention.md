@@ -260,7 +260,7 @@ task - no checklist printed into the plan.
 | Design rationale | non-obvious decisions, why, and the trade-off, in the plan's architecture section |
 | Cognitive load | less background, cross-file tracing and context switching needed to follow it |
 | KISS / YAGNI | the simplest reasonable solution for the confirmed need; nothing for an unconfirmed future |
-| DRY | one business rule in one place; code that only looks alike is not forced into an abstraction |
+| DRY | one business rule in one place; code that only looks alike is not forced into an abstraction. Consolidating into shared code still needs approval (§2) |
 | Separation of concerns | each module and function keeps a clear responsibility |
 | Testability | the change has a concrete, runnable way to verify it |
 | Change locality | edits stay where they are needed |
