@@ -17,6 +17,7 @@ introduces or makes worse**. A smell the diff does not touch is `PRE-EXISTING`.
 | Dead Code / Speculative Generality | unused members, commented-out code, abstraction with no second user? |
 | Mysterious Name | does a name say something other than what the code does? |
 | Message Chains / Middle Man | long navigation chains, or a layer that only forwards? |
+| Accidental Complexity | is there indirection, state or configuration the problem itself does not require? |
 
 Reporting:
 

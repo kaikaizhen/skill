@@ -240,6 +240,31 @@ mandatory are level-1/2/3 questions, per repository. What must happen to
 
 ---
 
+## 7. Clean code and comments
+
+Applies to code written for the change, never as a licence to refactor outside the
+ticket's scope.
+
+- The goal is not the least code or the simplest architecture, but code the next
+  person can take over:
+  - remove code smells (`thinking/code-smells.md`);
+  - reduce accidental complexity - what comes from the solution, not the problem;
+  - manage essential complexity - what the problem requires stays, made visible and
+    contained rather than squeezed out;
+  - preserve the design rationale;
+  - lower the reader's cognitive load.
+- Code explains itself. Comments carry design intent, business rules, special
+  limits, compatibility concerns and non-obvious handling, so that whoever takes
+  over understands why the decision was made. They never restate the code. Several
+  lines are fine; keep them concise.
+- Comments change in the same edit as the behaviour they describe, neighbouring
+  lines and doc comments included. Re-read them in the diff before commit.
+- Code obfuscation is a release-time option for artifacts that leave the
+  organization's control: raise it as a choice for the user when publishing is in
+  scope. Source in the repository stays readable.
+
+---
+
 ## Output of this file
 
 | Where | What |

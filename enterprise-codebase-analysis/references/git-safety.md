@@ -216,6 +216,24 @@ git restore --staged <path>
 
 ---
 
+## Text for the code host and the ticket system
+
+MR / PR descriptions, review comments, ticket content and ticket comments. Posting
+any of them still needs the user's request.
+
+- **Write for someone seeing it for the first time**, in as few words as stay clear:
+  what the feature does and when it goes wrong, then the fix. A test section states
+  the setup, the action, and the expected before / after result per input, and says
+  what a result such as "busy" means.
+- **No progress state** - never write whether the change is committed, pushed,
+  merged or deployed. It changes at any time and the text would need constant
+  updates; report it to the user in the conversation.
+- **No bare reference numbers** that point elsewhere: a host resolves them against
+  the current project and may link the wrong item. Use a Markdown link with the
+  full URL, e.g. `[MR !<number>](<url>)`; the same for issues and other locations.
+
+---
+
 ## Pre-Commit Checklist
 
 ```

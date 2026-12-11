@@ -212,11 +212,11 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | The affected flow (or a change under review) contains encoded literals - status codes, bit flags/masks, thresholds, limits, legacy codes | `thinking/encoded-values.md` |
 | Writing any reply or report for a reader - shape, length, table formats, no cross-references, clarity rules | `thinking/explanation-standard.md` |
 | Scan depth, stop conditions, carrier / registration traps | `thinking/scoped-scan.md` |
-| Writing code after Approval #1 - convention order, refactor vs bug/feature strategy, error handling, logging | `development-convention.md` |
+| Writing code after Approval #1 - convention order, refactor vs bug/feature strategy, error handling, logging, clean code and comments | `development-convention.md` |
 | P1-P5 need depth, or a new rule is proposed for this skill | `thinking/engineering-principles.md` |
 | Build verification, a bug reproduced before it is fixed, which tests to run, **the Fix Loop** after a failure, 驗收標準 / retrospective documents | `verification.md` |
 | Context budget is tight, context is being trimmed / summarised, the model was switched mid-ticket, or the question is about provider / endpoint / retrieval / decision seams | `runtime-contract.md` |
-| Any git step beyond `status` / `diff` / `log`, or a branch / commit message | `git-safety.md` |
+| Any git step beyond `status` / `diff` / `log`, a branch / commit message, or text for an MR / PR / ticket | `git-safety.md` |
 | Any DB access, and always before any write | `database-safety.md` |
 | A task needs a password / token / key / connection string, or the user pastes one - secret-store check (gopass / pass), never echo, the paste notice | `secret-handling.md` |
 | **Creating or editing anything in `SKILL.md` / `references/` / `templates/` / `scripts/`**, moving content between engine and workspace, adding a principle or example - organization fact or neutral knowledge? run the scan; also a general principle found in the workspace -> promote; and before keeping such an edit, or when asked to evaluate the skill, its regression eval on the organization's own closed cases (never part of a ticket) | `boundary.md` + `scripts/boundary-scan.sh` + `skill-eval.md` |
