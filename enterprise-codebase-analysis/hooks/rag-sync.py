@@ -369,6 +369,10 @@ def send_note(api, outbox, path, touched):
     log(outbox, "sent.log", {"kind": "note", "op": "staged-new" if status == 201 else "staged", "sourceKey": note["sourceKey"], "noteId": (payload or {}).get("id")})
 
 
+def keep_unsent(path, items):
+    path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def send_qa(api, outbox, path, touched):
     try:
         items = json.loads(path.read_text(encoding="utf-8"))
@@ -377,38 +381,43 @@ def send_qa(api, outbox, path, touched):
         return
     items = items if isinstance(items, list) else [items]
     remaining = []
-    for item in items:
-        if not isinstance(item, dict):
-            continue
-        q, a = str(item.get("question", "")).strip(), str(item.get("answer", "")).strip()
-        digest = hashlib.sha256((q + "\n" + a).encode("utf-8")).hexdigest()[:12]
-        ref = str(item.get("sourceRef") or "").strip() or "auto:" + digest  # 沒給識別：以內容雜湊（同一題重送不會重複）
-        note_key = str(item.get("noteSourceKey") or "").strip() or None
-        labels = secret_labels(q, a)
-        if labels:
-            log(outbox, "errors.log", {"kind": "qa", "file": path.name, "ref": ref[:60], "blocked": labels})
-            continue
-        if not q or not a or len(q) > MAX_QUESTION or len(a) > MAX_ANSWER or len(ref) > 500:
-            log(outbox, "errors.log", {"kind": "qa", "file": path.name, "ref": ref[:60], "invalid": ["問題 1~%d 字、答案 1~%d 字" % (MAX_QUESTION, MAX_ANSWER)]})
-            continue
-        body = {"sourceRef": ref, "question": q, "answer": a}
-        if note_key:
-            body["noteSourceKey"] = note_key
-        if item.get("baseVersion"):
-            body["baseVersion"] = str(item["baseVersion"])
-        status, payload = api.call("PUT", "/Inbox/by-source", body)
-        outcome, problem = classify(status, payload)
-        touched.add(("qa", ref))
-        if outcome == "ok":
-            log(outbox, "sent.log", {"kind": "qa", "op": "created" if status == 201 else "updated", "ref": ref[:80], "draftId": (payload or {}).get("id")})
-        elif outcome == "terminal" or (status == 400 and "baseVersion" in error_text(payload)):
-            if reviewed(api, ref):
-                log(outbox, "sent.log", {"kind": "qa", "op": "skipped-reviewed", "ref": ref[:80], "note": problem})
+    index = 0
+    try:
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            q, a = str(item.get("question", "")).strip(), str(item.get("answer", "")).strip()
+            digest = hashlib.sha256((q + "\n" + a).encode("utf-8")).hexdigest()[:12]
+            ref = str(item.get("sourceRef") or "").strip() or "auto:" + digest  # 沒給識別：以內容雜湊（同一題重送不會重複）
+            note_key = str(item.get("noteSourceKey") or "").strip() or None
+            labels = secret_labels(q, a)
+            if labels:
+                log(outbox, "errors.log", {"kind": "qa", "file": path.name, "ref": ref[:60], "blocked": labels})
+                continue
+            if not q or not a or len(q) > MAX_QUESTION or len(a) > MAX_ANSWER or len(ref) > 500:
+                log(outbox, "errors.log", {"kind": "qa", "file": path.name, "ref": ref[:60], "invalid": ["問題 1~%d 字、答案 1~%d 字" % (MAX_QUESTION, MAX_ANSWER)]})
+                continue
+            body = {"sourceRef": ref, "question": q, "answer": a}
+            if note_key:
+                body["noteSourceKey"] = note_key
+            if item.get("baseVersion"):
+                body["baseVersion"] = str(item["baseVersion"])
+            status, payload = api.call("PUT", "/Inbox/by-source", body)
+            outcome, problem = classify(status, payload)
+            touched.add(("qa", ref))
+            if outcome == "ok":
+                log(outbox, "sent.log", {"kind": "qa", "op": "created" if status == 201 else "updated", "ref": ref[:80], "draftId": (payload or {}).get("id")})
+            elif outcome == "terminal" or (status == 400 and "baseVersion" in error_text(payload)):
+                if reviewed(api, ref):
+                    log(outbox, "sent.log", {"kind": "qa", "op": "skipped-reviewed", "ref": ref[:80], "note": problem})
+                else:
+                    park(outbox, path, "qa", ref, status, error_text(payload), item=item)  # 網站上已被修改／刪除：不覆蓋
             else:
-                park(outbox, path, "qa", ref, status, error_text(payload), item=item)  # 網站上已被修改／刪除：不覆蓋
-        else:
-            log(outbox, "errors.log", {"kind": "qa", "file": path.name, "ref": ref[:80], "status": status, "error": problem})
-            remaining.append(item)  # 例如來源筆記還沒送出（404）：下次再試
+                log(outbox, "errors.log", {"kind": "qa", "file": path.name, "ref": ref[:80], "status": status, "error": problem})
+                remaining.append(item)  # 例如來源筆記還沒送出（404）：下次再試
+    except Stop:
+        keep_unsent(path, remaining + items[index:])  # 送過的拿掉，下次接著送
+        raise
     if remaining:
         path.write_text(json.dumps(remaining, ensure_ascii=False, indent=2), encoding="utf-8")
     else:
@@ -423,28 +432,33 @@ def send_delete(api, outbox, path, touched):
         return
     items = items if isinstance(items, list) else [items]
     remaining = []
-    for item in items:
-        if isinstance(item, dict) and item.get("qa"):
-            kind, key = "qa", str(item["qa"]).strip()
-            version = "&version=" + urllib.parse.quote(str(item["version"]), safe="") if item.get("version") else ""
-            status, payload = api.call("DELETE", "/Inbox/by-source?ref=" + urllib.parse.quote(key, safe="") + version)
-        elif isinstance(item, dict) and item.get("note"):
-            kind, key = "note-staging", str(item["note"]).strip()
-            status, payload = api.call("DELETE", "/Note/by-source/pending?key=" + urllib.parse.quote(key, safe=""))
-        else:
-            continue
-        outcome, problem = classify(status, payload)
-        touched.add(("qa" if kind == "qa" else "note", key))
-        if outcome == "ok":
-            log(outbox, "sent.log", {"kind": kind, "op": "withdrawn", "key": key[:80]})
-        elif outcome == "terminal" and kind == "qa" and not reviewed(api, key):
-            park(outbox, path, "delete", key, status, error_text(payload), item=item)  # 使用者在網站上改過這題：不撤回
-        elif outcome == "terminal" or status == 404:
-            # 已被使用者審查、不是自己寫的、或根本沒有：不能（也不需要）撤回，不重試
-            log(outbox, "sent.log", {"kind": kind, "op": "skipped", "key": key[:80], "note": problem})
-        else:
-            log(outbox, "errors.log", {"kind": kind, "file": path.name, "key": key[:80], "status": status, "error": problem})
-            remaining.append(item)
+    index = 0
+    try:
+        for index, item in enumerate(items):
+            if isinstance(item, dict) and item.get("qa"):
+                kind, key = "qa", str(item["qa"]).strip()
+                version = "&version=" + urllib.parse.quote(str(item["version"]), safe="") if item.get("version") else ""
+                status, payload = api.call("DELETE", "/Inbox/by-source?ref=" + urllib.parse.quote(key, safe="") + version)
+            elif isinstance(item, dict) and item.get("note"):
+                kind, key = "note-staging", str(item["note"]).strip()
+                status, payload = api.call("DELETE", "/Note/by-source/pending?key=" + urllib.parse.quote(key, safe=""))
+            else:
+                continue
+            outcome, problem = classify(status, payload)
+            touched.add(("qa" if kind == "qa" else "note", key))
+            if outcome == "ok":
+                log(outbox, "sent.log", {"kind": kind, "op": "withdrawn", "key": key[:80]})
+            elif outcome == "terminal" and kind == "qa" and not reviewed(api, key):
+                park(outbox, path, "delete", key, status, error_text(payload), item=item)  # 使用者在網站上改過這題：不撤回
+            elif outcome == "terminal" or status == 404:
+                # 已被使用者審查、不是自己寫的、或根本沒有：不能（也不需要）撤回，不重試
+                log(outbox, "sent.log", {"kind": kind, "op": "skipped", "key": key[:80], "note": problem})
+            else:
+                log(outbox, "errors.log", {"kind": kind, "file": path.name, "key": key[:80], "status": status, "error": problem})
+                remaining.append(item)
+    except Stop:
+        keep_unsent(path, remaining + items[index:])  # 送過的拿掉，下次接著送
+        raise
     if remaining:
         path.write_text(json.dumps(remaining, ensure_ascii=False, indent=2), encoding="utf-8")
     else:

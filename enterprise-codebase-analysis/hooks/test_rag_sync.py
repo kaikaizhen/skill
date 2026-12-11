@@ -46,6 +46,10 @@ class Mock(BaseHTTPRequestHandler):
             return self._send(401, {"message": "no"})
         if st["force"]:
             return self._send(st["force"], {"message": "forced"})
+        if st.get("quota") is not None:
+            if st["quota"] <= 0:
+                return self._send(429, {"message": "busy"})
+            st["quota"] -= 1
         n = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(n)) if n else None
         notes, qa = st["notes"], st["qa"]
@@ -394,6 +398,27 @@ class HookTests(unittest.TestCase):
         self.assertTrue((self.box / "notes" / "a.md").exists() and (self.box / "notes" / "b.md").exists())
         self.assertEqual(len(Mock.state["calls"]), 1)
         self.assertNotIn("WRONG_TOKEN", self.logs("errors.log"))
+
+    def test_rate_limit_keeps_only_unsent_items_so_later_runs_progress(self):
+        self.qa_file("many.json", [{"sourceRef": "r%d" % i, "question": "q%d" % i, "answer": "a"} for i in range(5)])
+        left = lambda: [i["sourceRef"] for i in json.loads((self.box / "qa" / "many.json").read_text(encoding="utf-8"))]
+        Mock.state["quota"] = 2
+        self.run_hook()
+        self.assertEqual(left(), ["r2", "r3", "r4"])
+        Mock.state["quota"] = 2
+        self.run_hook()
+        self.assertEqual(left(), ["r4"])
+        Mock.state["quota"] = None
+        self.run_hook()
+        self.assertEqual(len(Mock.state["qa"]), 5)
+        self.assertEqual(len([c for c in Mock.state["calls"] if c[0] == "PUT"]), 7)  # 5 題 + 2 次 429
+        self.assertFalse((self.box / "qa" / "many.json").exists())
+
+    def test_rate_limit_on_delete_keeps_only_unsent_items(self):
+        (self.box / "delete" / "d.json").write_text(json.dumps([{"qa": "a"}, {"qa": "b"}, {"qa": "c"}]), encoding="utf-8")
+        Mock.state["quota"] = 1
+        self.run_hook()
+        self.assertEqual(json.loads((self.box / "delete" / "d.json").read_text(encoding="utf-8")), [{"qa": "b"}, {"qa": "c"}])
 
     def test_server_down_does_not_fail_or_print(self):
         self.note_file("a.md", "kb/a", "x")
