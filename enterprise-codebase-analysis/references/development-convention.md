@@ -240,28 +240,64 @@ mandatory are level-1/2/3 questions, per repository. What must happen to
 
 ---
 
-## 7. Clean code and comments
+## 7. Maintainability and handover
 
-Applies to code written for the change, never as a licence to refactor outside the
-ticket's scope.
+The goal is that any engineer taking over quickly understands what the code does,
+the business background, the design intent and the risk of changing it - correct,
+simple, easy to verify and maintain. Principles serve that goal: not fewer lines,
+more comments or more patterns, and not formal compliance.
 
-- The goal is not the least code or the simplest architecture, but code the next
-  person can take over:
-  - remove code smells (`thinking/code-smells.md`);
-  - reduce accidental complexity - what comes from the solution, not the problem;
-  - manage essential complexity - what the problem requires stays, made visible and
-    contained rather than squeezed out;
-  - preserve the design rationale;
-  - lower the reader's cognitive load.
-- Code explains itself. Comments carry design intent, business rules, special
-  limits, compatibility concerns and non-obvious handling, so that whoever takes
-  over understands why the decision was made. They never restate the code. Several
-  lines are fine; keep them concise.
+Apply them while designing, writing and reviewing. State only what matters for this
+task - no checklist printed into the plan.
+
+### 7.1 Designing the solution
+
+| Consideration | What to hold the solution to |
+|---|---|
+| Code smell | no new duplication, long method, vague name, deep nesting or unclear responsibility (`thinking/code-smells.md`) |
+| Accidental complexity | no layer, state, setting, dependency or step the problem does not need |
+| Essential complexity | what the business requires stays - contained and clearly expressed, never traded against correctness |
+| Design rationale | non-obvious decisions, why, and the trade-off, in the plan's architecture section |
+| Cognitive load | less background, cross-file tracing and context switching needed to follow it |
+| KISS / YAGNI | the simplest reasonable solution for the confirmed need; nothing for an unconfirmed future |
+| DRY | one business rule in one place; code that only looks alike is not forced into an abstraction |
+| Separation of concerns | each module and function keeps a clear responsibility |
+| Testability | the change has a concrete, runnable way to verify it |
+| Change locality | edits stay where they are needed |
+| Backward compatibility | existing data, callers and behaviour - `thinking/code-quality-gates.md` §2 |
+
+### 7.2 Writing the code
+
+- Code explains itself first: meaningful names, clear structure, clear
+  responsibilities. Do not over-split functions or add abstraction to look clean.
+- Comments carry design intent and why, business rules the code cannot show, special
+  limits, history and compatibility, and logic that is easy to break with the risk
+  of changing it. Never restate the code or add filler. Keep them concise.
 - Comments change in the same edit as the behaviour they describe, neighbouring
-  lines and doc comments included. Re-read them in the diff before commit.
-- Code obfuscation is a release-time option for artifacts that leave the
-  organization's control: raise it as a choice for the user when publishing is in
-  scope. Source in the repository stays readable.
+  lines and doc comments included; none may disagree with the code.
+
+### 7.3 Reviewing as the person taking over
+
+- Can they tell quickly what it does and why?
+- Are the business rules, data flow and blast radius clear?
+- Is there needless complexity or a hidden side effect?
+- Are normal, failure and boundary cases handled explicitly?
+- Is the risk of a later change easy to judge and verify?
+
+These add to, and do not replace, reachability, compatibility
+(`thinking/code-quality-gates.md` §1-2), failure states (`thinking/failure-modes.md`)
+and repository convention (§1).
+
+### 7.4 Scope and trade-offs
+
+- Cleanup stays within the task. An existing defect found on the way is recorded -
+  problem, impact, suggested handling - not fixed by widening the change.
+- Follow the repository's convention, but do not extend a known poor design
+  blindly: name it and offer the alternative as in §3b.
+- Where principles conflict, weigh them for this case and state the trade-off that
+  matters.
+- Code obfuscation is a release-time concern (security, intellectual property):
+  raise it only when such a need exists. It is never a daily development rule.
 
 ---
 

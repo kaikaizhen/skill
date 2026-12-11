@@ -212,7 +212,7 @@ condition. Proportionality decides a gate's *length*, never whether it runs, and
 | The affected flow (or a change under review) contains encoded literals - status codes, bit flags/masks, thresholds, limits, legacy codes | `thinking/encoded-values.md` |
 | Writing any reply or report for a reader - shape, length, table formats, no cross-references, clarity rules | `thinking/explanation-standard.md` |
 | Scan depth, stop conditions, carrier / registration traps | `thinking/scoped-scan.md` |
-| Writing code after Approval #1 - convention order, refactor vs bug/feature strategy, error handling, logging, clean code and comments | `development-convention.md` |
+| Writing code after Approval #1 - convention order, refactor vs bug/feature strategy, error handling, logging, maintainability and comments | `development-convention.md` |
 | P1-P5 need depth, or a new rule is proposed for this skill | `thinking/engineering-principles.md` |
 | Build verification, a bug reproduced before it is fixed, which tests to run, **the Fix Loop** after a failure, 驗收標準 / retrospective documents | `verification.md` |
 | Context budget is tight, context is being trimmed / summarised, the model was switched mid-ticket, or the question is about provider / endpoint / retrieval / decision seams | `runtime-contract.md` |

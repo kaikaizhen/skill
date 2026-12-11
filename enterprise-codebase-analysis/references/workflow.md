@@ -161,9 +161,8 @@ The plan and test plan are written to `<Ticket>執行計畫.md` in the fixed sev
 (`templates/execution-plan.md`: 架構 · 驗收原則 · 執行矩陣 · 待確認矩陣 · 測試矩陣 · 完成矩陣 · 上線順序) and kept
 current through implementation; the report digest (§18) draws from it.
 
-Check the solution against `development-convention.md` §7 while designing it: no
-accidental complexity added, essential complexity kept and contained, and the design
-rationale written into the plan's architecture section.
+Design against `development-convention.md` §7: explain only the considerations that
+matter for this task, with the design rationale in the plan's architecture section.
 
 Bias: small, safe, existing-capability-first (`Understand -> Verify -> Modify`).
 **Bug/Feature/Migration**: existing-pattern-first; a SOLID alternative is only an
