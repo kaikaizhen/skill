@@ -30,3 +30,6 @@ Thumbs.db
 
 # netPath: machine-local CLI path and test-header mapping
 netPath/workspace/config.yaml
+
+# Per-user preferences (language and the like): each operator keeps their own
+**/preferences/
