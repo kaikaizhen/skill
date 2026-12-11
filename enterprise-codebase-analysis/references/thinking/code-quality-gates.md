@@ -157,6 +157,7 @@ copies disagree, not inside either one.
 
 ## 6. Maintainability
 
+- Clean code and comments as in `../development-convention.md` §7.
 - No duplicated validation logic - reuse or extend the existing rule (P5).
 - No magic number or encoded literal introduced without a name or a documented
   reason (`encoded-values.md`); reuse the existing constant before defining one.
